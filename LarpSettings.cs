@@ -22,6 +22,13 @@ namespace Ignition
             public bool IsSwitch => Values.Length == 2 && Values[0] == "off" && Values[1] == "on";
         }
 
+        // VODKA 0.7.x, larp-game/src/settings.rs: the output sizes it accepts at launch.
+        public static readonly string[] VodkaResolutions =
+        {
+            "3840x2400", "3840x2160", "3440x1440", "2560x1600", "2560x1440", "1920x1200",
+            "1920x1080", "1680x1050", "1664x936", "1280x800", "1280x720",
+        };
+
         /// <summary>Every option, in the order Settings shows them; Group is one of <see cref="Groups"/>.</summary>
         public static readonly Option[] Options =
         {
@@ -305,7 +312,7 @@ namespace Ignition
         /// <summary>Settings for this PC: a preset by video memory, the upscaler the card has (DLSS on an RTX card, else
         /// FSR), its mode by memory, Reflex on NVIDIA, texture detail by the preset, and the
         /// largest resolution larp offers that fits the screen. Returns the values and a line on why.</summary>
-        public static (Dictionary<string, string> Values, string Why) Detect(Card card, int screenW, int screenH)
+        public static (Dictionary<string, string> Values, string Why) Detect(Card card, int screenW, int screenH, string[] resolutions)
         {
             var v = new Dictionary<string, string>();
             double gb = card == null ? 0 : card.Memory / 1073741824.0;
@@ -316,7 +323,7 @@ namespace Ignition
             v["upscaler_mode"] = gb >= 12 ? "quality" : gb >= 8 ? "balanced" : "performance";
             v["reflex"] = card != null && card.Nvidia ? "on" : "off";
             v["frame_generation"] = "off";
-            var res = Options.First(o => o.Key == "resolution").Values
+            var res = resolutions
                 .Select(r => { var p = r.Split('x'); return (Text: r, W: int.Parse(p[0]), H: int.Parse(p[1])); })
                 .Where(r => r.W <= screenW && r.H <= screenH && Math.Abs((double)r.W / r.H - (double)screenW / screenH) < 0.05)
                 .OrderByDescending(r => r.W).FirstOrDefault();
