@@ -81,12 +81,23 @@ namespace Ignition
 
         public sealed class Feature { public string Name, Answer; public bool Yes; }
 
+        // VODKA's scripts/get-runtimes.ps1 installs frame generation as one Streamline set.
+        public static readonly string[] StreamlineDlls =
+        {
+            "sl.interposer.dll", "sl.common.dll", "sl.dlss_g.dll", "sl.reflex.dll", "sl.pcl.dll", "nvngx_dlssg.dll",
+        };
+
         /// <summary>The upscalers and frame generators larp offers, each with whether this PC can use it and why, from
         /// <paramref name="card"/> (the one the game runs on) and the files in <paramref name="bin"/>.</summary>
         public static List<Feature> LarpFeatures(Card card, string bin)
         {
-            bool has(string rel) { try { return File.Exists(Path.Combine(bin, rel)); } catch { return false; } }
-            bool dlss = has(@"dlss\nvngx_dlss.dll"), dlssg = has(@"dlss\nvngx_dlssg.dll");
+            bool has(string rel)
+            {
+                try { var file = new FileInfo(Path.Combine(bin, rel)); return file.Exists && file.Length > 0; }
+                catch { return false; }
+            }
+            bool dlss = has(@"dlss\nvngx_dlss.dll"), vodka = has("vodka-launcher.exe");
+            bool dlssg = vodka ? StreamlineDlls.All(n => has(Path.Combine("streamline", n))) : has(@"dlss\nvngx_dlssg.dll");
             bool fsr = has(@"fsr\amd_fidelityfx_loader_dx12.dll"), ditto = has(@"dittosr\amd_fidelityfx_dx12.dll");
             bool rtx = card != null && card.Rtx, rtx40 = rtx && card.RtxSeries >= 40, rtx50 = rtx && card.RtxSeries >= 50;
             var f = new List<Feature>();
@@ -95,7 +106,9 @@ namespace Ignition
             add("FSR upscaling", fsr, fsr ? "yes" : "FSR's files aren't in bin\\fsr");
             add("DittoSR upscaling", ditto, ditto ? "yes" : "DittoSR's files aren't in bin\\dittosr");
             add("DLSS frame generation", rtx40 && dlssg,
-                !rtx40 ? "needs an NVIDIA RTX 40 or 50 card" : !dlssg ? "nvngx_dlssg.dll isn't in bin\\dlss"
+                !rtx40 ? "needs an NVIDIA RTX 40 or 50 card"
+                : !dlssg ? (vodka ? "missing Streamline files in bin\\streamline" : "nvngx_dlssg.dll isn't in bin\\dlss")
+                : vodka ? (rtx50 ? "yes, 2x to 4x" : "yes, 2x")
                 : rtx50 ? "yes, 2x to 6x" : "yes, 2x (3x to 6x with larp's MFG unlocker)");
             add("FSR frame generation", fsr, fsr ? "yes" : "FSR's files aren't in bin\\fsr");
             add("MVFG frame generation", true, "yes: larp's own, any card");

@@ -43,7 +43,7 @@ namespace Ignition
         /// <summary>Keep the running launcher even if the zip brings its own launcher exe (a first install).</summary>
         public bool KeepLauncher { get; set; }
         /// <summary>A full update replaces bin\ as a whole: with this set (as it is unless the player says otherwise),
-        /// VISE, the files mods put in bin\ and ReShade come along into the new one; without it they go with the old.</summary>
+        /// VISE, mod files, ReShade and optional NVIDIA runtimes missing from the new build come along.</summary>
         public bool KeepMods { get; set; } = true;
         /// <summary>The first line of the zip's BUILD.txt ("larp.exe built 2026-12-05 05:57:42; ...").</summary>
         public string BuildLine { get; private set; } = "";
@@ -362,6 +362,33 @@ namespace Ignition
         /// <summary>The libraries larp.exe needs beside it in bin\ (larp's packages bring them all). A package without
         /// some of them gets those of the larp it replaces.</summary>
         static readonly string[] Runtime = { "SDL3.dll", "D3D12/D3D12Core.dll", "D3D12/d3d12SDKLayers.dll" };
+
+        /// <summary>Some builds (VODKA) leave DLSS and frame generation to a separate download.
+        /// Keep the installed set only if the new build omits its folder entirely. Never mix
+        /// releases within a folder or bring along arbitrary DLLs, plugins or links.</summary>
+        static void CarryOverGraphics(string oldBin, string newBin)
+        {
+            bool linked(string path) => (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0;
+            if (linked(oldBin)) return;
+            void keep(string folder, string[] required, params string[] optional)
+            {
+                string from = Path.Combine(oldBin, folder), to = Path.Combine(newBin, folder);
+                if (Directory.Exists(to) || File.Exists(to) || !Directory.Exists(from) || linked(from)) return;
+                bool regular(string name)
+                {
+                    var f = new FileInfo(Path.Combine(from, name));
+                    return f.Exists && (f.Attributes & FileAttributes.ReparsePoint) == 0 && f.Length > 0;
+                }
+                if (!required.All(regular)) return;
+                Directory.CreateDirectory(to);
+                foreach (string name in required.Concat(optional.Where(regular)))
+                    File.Copy(Path.Combine(from, name), Path.Combine(to, name));
+            }
+            keep("dlss", new[] { "nvngx_dlss.dll" }, "nvngx_dlssd.dll", "nvngx_dlssg.dll", "LICENSE.txt");
+            keep("streamline", Hardware.StreamlineDlls,
+                "license.txt", "3rd-party-licenses.md", "nvngx_dlss.license.txt", "reflex.license.txt");
+        }
+
         /// <summary>The fork's own BUILD.txt, kept below the line Ignition writes ("" when it has none).</summary>
         string ForkBuild = "";
         /// <summary>The folder's data\ (saves and settings) was copied in too.</summary>
@@ -658,13 +685,14 @@ namespace Ignition
                     Directory.CreateDirectory(Path.GetDirectoryName(to));
                     File.Copy(from, to);
                 }
-            // VISE, the mods' files and ReShade live in bin\, which goes as a whole: kept, they come along
+            // Keep mods and optional graphics runtimes before replacing bin\ as a whole.
             if (!IsPatch && KeepMods && Directory.Exists(pkg.Bin))
             {
                 string newBin = Path.Combine(stage, "bin");
                 Vise.CarryOver(pkg.Bin, newBin);
                 new ModInstaller(pkg.Larp, () => null).CarryOver(newBin); // larp's mods, with Darner chosen too
                 ReShade.CarryOver(pkg.Bin, newBin);
+                CarryOverGraphics(pkg.Bin, newBin);
             }
 
             // 2. move the old files aside and the new ones in; on any failure, put everything back
