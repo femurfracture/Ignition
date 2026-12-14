@@ -49,6 +49,18 @@ namespace Ignition
             catch { return null; }
         }
 
+        // Ignition installs vodka.exe as larp.exe. Its companion launcher or the installed
+        // fork's BUILD.txt identifies it even after a local install (no GitHub selection).
+        bool VodkaGraphics() => !pkg.IsDarner && (File.Exists(Path.Combine(pkg.Bin, "vodka-launcher.exe"))
+            || Regex.IsMatch(PackageUpdate.ForkName(pkg.BuildInfo()) ?? "", @"^vodka(?:$|[\s._-])", RegexOptions.IgnoreCase));
+
+        string VodkaResolution()
+        {
+            if (!VodkaGraphics() || !ReadSectioned(GameSettingsFile()).TryGetValue("picture/resolution", out string value))
+                return null;
+            return LarpSettings.VodkaResolutions.FirstOrDefault(r => r.Equals(value, StringComparison.OrdinalIgnoreCase));
+        }
+
         static Dictionary<string, string> ReadSectioned(string file)
         {
             var d = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -71,14 +83,15 @@ namespace Ignition
         static void WriteSectioned(string file, string section, string key, string value)
         {
             var lines = File.Exists(file) ? File.ReadAllLines(file).ToList() : new List<string>();
-            int head = lines.FindIndex(l => l.Trim().Equals("[" + section + "]", StringComparison.OrdinalIgnoreCase));
+            // ReadSectioned takes the last value, including in a repeated section.
+            int head = lines.FindLastIndex(l => l.Trim().Equals("[" + section + "]", StringComparison.OrdinalIgnoreCase));
             if (head < 0) { lines.Add(""); lines.Add("[" + section + "]"); lines.Add(key + " = " + value); }
             else
             {
                 int end = lines.FindIndex(head + 1, l => l.Trim().StartsWith("["));
                 if (end < 0) end = lines.Count;
                 int at = -1;
-                for (int i = head + 1; i < end; i++)
+                for (int i = end - 1; i > head; i--)
                 {
                     var t = lines[i].Trim();
                     int eq = t.IndexOf('=');
@@ -329,6 +342,7 @@ namespace Ignition
         {
             string file = GameSettingsFile();
             var now = ReadSectioned(file);
+            var resolutions = VodkaGraphics() ? LarpSettings.VodkaResolutions : Opt("resolution").Values;
             var segs = new Dictionary<string, (IChoice Seg, string[] Values)>();
             // what this PC can't run is marked on the upscaler and frame generator cards
             var card = LarpCard();
@@ -552,7 +566,7 @@ namespace Ignition
                         L.T("Ignition looks at this PC (graphics card, video memory, screen) and picks the resolution, the upscaler and its mode, Reflex, texture detail and a preset for it. They replace all the settings you set yourself."),
                         new[] { L.T("Cancel"), L.T("Auto-detect") }) != 1) return;
                 var screen = System.Windows.Forms.Screen.FromControl(this).Bounds;
-                var (values, why) = LarpSettings.Detect(LarpSettings.DetectCard(), screen.Width, screen.Height);
+                var (values, why) = LarpSettings.Detect(LarpSettings.DetectCard(), screen.Width, screen.Height, resolutions);
                 Log("auto-detect: " + why);
                 if (SetMany(values)) { SetStatus(L.T("Picked settings for this PC. The Log tab says what and why."), Theme.Good); NoteGameRestart(); }
             };
@@ -584,7 +598,7 @@ namespace Ignition
                     }
                     foreach (var o in mine)
                     {
-                        var values = new[] { "default" }.Concat(o.Values).ToArray();
+                        var values = new[] { "default" }.Concat(o.Key == "resolution" ? resolutions : o.Values).ToArray();
                         bool cards = o.Key == "upscaler" || o.Key == "frame_generator";
                         IChoice seg;
                         if (cards)

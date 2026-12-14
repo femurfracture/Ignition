@@ -697,6 +697,14 @@ namespace Ignition
             // a fork of larp: what its own launch script passes (options.ini's extra keys, bin\extra-env.txt, ...)
             try { if (ForkLaunch.Apply(pkg, psi) is string fork) Log(fork); }
             catch (Exception ex) { Log("the fork's switches: " + ex.Message); }
+            // VODKA ignores the resolution in settings.ini. Pass it at launch unless the
+            // fork's script or extra-env.txt already supplied an explicit value.
+            try
+            {
+                if (!psi.EnvironmentVariables.ContainsKey("LARP_RESOLUTION") && VodkaResolution() is string size)
+                    psi.EnvironmentVariables["LARP_RESOLUTION"] = size;
+            }
+            catch (Exception ex) { Log("VODKA resolution: " + ex.Message); }
         }
 
         /// <summary>Whether larp's settings.ini sets ds_haptics itself.</summary>
