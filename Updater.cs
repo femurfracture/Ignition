@@ -388,7 +388,8 @@ namespace Ignition
                 foreach (string name in required.Concat(optional.Where(regular)))
                     File.Copy(Path.Combine(from, name), Path.Combine(to, name));
             }
-            keep("dlss", new[] { "nvngx_dlss.dll" }, "nvngx_dlssd.dll", "nvngx_dlssg.dll", "LICENSE.txt");
+            keep("dlss", new[] { "nvngx_dlss.dll" }, "nvngx_dlssd.dll", "nvngx_dlssg.dll", "nvngx_dlssnr.dll", "LICENSE.txt");
+            keep("dlss-nr-compat", new[] { "nvngx_dlssnr.dll" }); // DLSS 5 Neural Rendering on RTX 20 to 40 (VODKA 0.7.3)
             keep("streamline", Hardware.StreamlineDlls,
                 "license.txt", "3rd-party-licenses.md", "nvngx_dlss.license.txt", "reflex.license.txt");
         }

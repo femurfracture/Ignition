@@ -418,7 +418,8 @@ namespace Ignition
             string generatorDefault = Hardware.LarpCan(features, "frame_generator", "dlss") == true ? "dlss" : "fsr";
             bool showing = false;
             // DLSS's model and FSR's auto exposure, under the upscaler cards: each shown while its upscaler is the one used
-            Control[] dlssRows = null, fsrRows = null;
+            Control[] dlssRows = null, fsrRows = null, neuralRows = null;
+            Action<Dictionary<string, string>> showNeural = null; // VODKA's DLSS 5 rows, from settings.ini as read
             var launcherIni = Package.ReadIni(pkg.LauncherIni);
             // launcher.ini's value for the key, as the allowed value it names (any case), else default
             string LauncherValue(string key, string[] allowed) =>
@@ -527,6 +528,7 @@ namespace Ignition
                 // the upscaler's own options, for the upscaler the game will use
                 if (dlssRows != null) foreach (var c in dlssRows) c.Visible = up == "dlss";
                 if (fsrRows != null) foreach (var c in fsrRows) c.Visible = up == "fsr";
+                if (neuralRows != null) foreach (var c in neuralRows) c.Visible = up != "off"; // it works on top of an upscaler
             }
 
             // Ignition's own (launcher.ini), passed to larp when the game starts (AddExtraEnvironment): not in larp's
@@ -564,6 +566,42 @@ namespace Ignition
                 var exposureHint = Hint(L.T("FSR can work out the picture's brightness itself when the game asks it to. Off leaves that to the game. This is experimental, so try Off if the brightness looks wrong with FSR."));
                 add(exposureRow); add(exposureHint);
                 fsrRows = new Control[] { exposureRow, exposureHint };
+
+                // VODKA 0.7.3's DLSS 5 Neural Rendering: two lines of settings.ini's [picture] that the game reads itself.
+                // No launch switch, so turning it on or off never makes VODKA prepare its pipelines again (see
+                // AddExtraEnvironment).
+                if (!VodkaGraphics()) return;
+                string[] nrScales = { "100%", "75%", "50%" };
+                var nr = new Segments(new[] { L.T("Off"), L.T("On") });
+                var nrScale = new Segments(nrScales);
+                showNeural = d =>
+                {
+                    nr.Index = d.TryGetValue("picture/neural_rendering", out string v) && v.Equals("on", StringComparison.OrdinalIgnoreCase) ? 1 : 0;
+                    int i = d.TryGetValue("picture/neural_rendering_scale", out string sv) ? Array.FindIndex(nrScales, x => x.Equals(sv, StringComparison.OrdinalIgnoreCase)) : 0;
+                    nrScale.Index = i < 0 ? 0 : i;
+                    nr.Invalidate(); nrScale.Invalidate();
+                };
+                showNeural(now);
+                void SaveNeural(string key, string value)
+                {
+                    try { WriteSectioned(GameSettingsFile() ?? file, "picture", key, value); }
+                    catch (Exception ex) { SetStatus("settings.ini: " + ex.Message, Theme.Bad); return; }
+                    Saved();
+                }
+                nr.Changed += (s, e) => SaveNeural("neural_rendering", nr.Index == 1 ? "on" : "off");
+                nrScale.Changed += (s, e) => SaveNeural("neural_rendering_scale", nrScales[nrScale.Index]);
+                Lockable(nr); Lockable(nrScale);
+                bool rtx = card != null && card.Rtx, rtx50 = rtx && card.RtxSeries >= 50;
+                bool nrFile = File.Exists(Path.Combine(pkg.Bin, Hardware.NeuralRenderingFile(card)));
+                string nrAbout = L.T("NVIDIA's AI relights the picture and adds fine detail on top of the upscaler. It's experimental, and it costs frames and video memory. It runs on native Windows only.")
+                    + (rtx && !rtx50 ? " " + L.T("On RTX 20, 30 and 40 cards, VODKA uses openNR, a community file NVIDIA didn't sign. VODKA checks the file before it loads it. It needs NVIDIA driver 610.88 or newer.") : "")
+                    + "\n" + (!rtx ? L.T("Needs an NVIDIA RTX card.") : nrFile ? L.T("Its files are in.") : L.T("Get its files first. Open VODKA's own launcher and pick System > Get Runtimes."));
+                var nrRow = OptionRow(L.T("DLSS 5 Neural Rendering"), nr);
+                var nrHint = Hint(nrAbout);
+                var scaleRow = OptionRow(L.T("Neural Rendering scale"), nrScale);
+                var scaleHint = Hint(L.T("Lower sizes cost fewer frames but keep less fine detail."));
+                add(nrRow); add(nrHint); add(scaleRow); add(scaleHint);
+                neuralRows = new Control[] { nrRow, nrHint, scaleRow, scaleHint };
             }
 
             void ShowPreset()
@@ -736,6 +774,7 @@ namespace Ignition
                     }
                 }
                 finally { showing = false; }
+                showNeural?.Invoke(read);
                 ShowPreset();
             };
             if (game != null) gameGraphicsRunning(true);

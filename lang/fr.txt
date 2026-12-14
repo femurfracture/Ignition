@@ -4194,3 +4194,33 @@ Ignition n'a pas pu garder l'ancienne build :
 
 Switched to {0}. Ignition keeps the other build for a quick switch back.
 Passé à {0}. Ignition garde l'autre build pour revenir vite.
+
+NVIDIA's AI relights the picture and adds fine detail on top of the upscaler. It's experimental, and it costs frames and video memory. It runs on native Windows only.
+L'IA de NVIDIA réillumine l'image et ajoute des détails fins par-dessus l'upscaler. C'est expérimental, et ça coûte des images par seconde et de la mémoire vidéo. Ça ne marche que sous Windows natif.
+
+On RTX 20, 30 and 40 cards, VODKA uses openNR, a community file NVIDIA didn't sign. VODKA checks the file before it loads it. It needs NVIDIA driver 610.88 or newer.
+Sur les cartes RTX 20, 30 et 40, VODKA utilise openNR, un fichier de la communauté que NVIDIA n'a pas signé. VODKA vérifie le fichier avant de le charger. Il faut le pilote NVIDIA 610.88 ou plus récent.
+
+Needs an NVIDIA RTX card.
+Il faut une carte NVIDIA RTX.
+
+Its files are in.
+Ses fichiers sont là.
+
+Get its files first. Open VODKA's own launcher and pick System > Get Runtimes.
+Récupère d'abord ses fichiers. Ouvre le launcher de VODKA et choisis System > Get Runtimes.
+
+Neural Rendering scale
+Échelle du Neural Rendering
+
+Lower sizes cost fewer frames but keep less fine detail.
+Les tailles plus basses coûtent moins d'images par seconde, mais gardent moins de détails fins.
+
+nvngx_dlssnr.dll isn't in bin\dlss
+nvngx_dlssnr.dll n'est pas dans bin\dlss
+
+nvngx_dlssnr.dll isn't in bin\dlss-nr-compat
+nvngx_dlssnr.dll n'est pas dans bin\dlss-nr-compat
+
+yes, experimental
+oui, expérimental

@@ -4194,3 +4194,33 @@ Ignition eski build'i tutamadı:
 
 Switched to {0}. Ignition keeps the other build for a quick switch back.
 {0} sürümüne geçildi. Ignition hızlı geri dönüş için diğer build'i tutuyor.
+
+NVIDIA's AI relights the picture and adds fine detail on top of the upscaler. It's experimental, and it costs frames and video memory. It runs on native Windows only.
+NVIDIA'nın yapay zekâsı görüntüyü yeniden aydınlatır ve ölçekleyicinin üstüne ince ayrıntı ekler. Deneyseldir, kare hızından ve video belleğinden yer. Yalnızca doğrudan Windows'ta çalışır.
+
+On RTX 20, 30 and 40 cards, VODKA uses openNR, a community file NVIDIA didn't sign. VODKA checks the file before it loads it. It needs NVIDIA driver 610.88 or newer.
+RTX 20, 30 ve 40 kartlarda VODKA, NVIDIA'nın imzalamadığı bir topluluk dosyası olan openNR'ı kullanır. VODKA dosyayı yüklemeden önce denetler. NVIDIA 610.88 veya daha yeni bir sürücü gerekir.
+
+Needs an NVIDIA RTX card.
+NVIDIA RTX kart gerekir.
+
+Its files are in.
+Dosyaları yerinde.
+
+Get its files first. Open VODKA's own launcher and pick System > Get Runtimes.
+Önce dosyalarını al. VODKA'nın kendi başlatıcısını aç ve System > Get Runtimes'ı seç.
+
+Neural Rendering scale
+Neural Rendering ölçeği
+
+Lower sizes cost fewer frames but keep less fine detail.
+Daha küçük boyutlar daha az kare harcar ama daha az ince ayrıntı tutar.
+
+nvngx_dlssnr.dll isn't in bin\dlss
+nvngx_dlssnr.dll bin\dlss içinde yok
+
+nvngx_dlssnr.dll isn't in bin\dlss-nr-compat
+nvngx_dlssnr.dll bin\dlss-nr-compat içinde yok
+
+yes, experimental
+evet, deneysel

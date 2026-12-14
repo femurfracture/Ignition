@@ -135,17 +135,18 @@ VISE only loads plugins that have its `vise_plugin_init`. A mod that is a plain 
 ]
 ```
 
-## ScriptHook VI plugins (Native Settings)
+## ScriptHook VI plugins
 
 A plugin made for hosted ScriptHook VI exports `shvi_plugin_load` and has no `vise_plugin_init`, so VISE can't load it. It goes into `plugins\shvi\` with the files it needs beside it, and the ScriptHook VI bridge goes into `plugins\`. VISE loads the bridge, which gives each plugin the table ScriptHook VI would. `vise.log` says which plugins started and which refused.
 
 ```json
 "steps": [
-  { "copy": "NativeSettings.asi", "to": "plugins/shvi" },
-  { "copy": "NativeSettings.xml", "to": "plugins/shvi" },
+  { "copy": "Example.asi", "to": "plugins/shvi" },
   { "bundled": "shvi-bridge.asi", "to": "plugins" }
 ]
 ```
+
+Native Settings used the bridge until 0.2.0, when rdtg released a VISE edition. Its entry now installs that edition into `plugins\`.
 
 ## Adding a mod
 

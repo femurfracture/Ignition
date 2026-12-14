@@ -353,25 +353,21 @@
       "id": "native-settings",
       "name": "Native Settings",
       "author": "rdtg",
-      "version": "0.1.1",
+      "version": "0.2.1",
       "category": "Interface",
       "summary": "Puts larp's own options into the game's Settings screen, with new Graphics and Visual Extras pages.",
-      "description": "Native Settings adds larp's options to the game's own Settings screen. You get new rows under Display, Controller and UI, and two new pages called Graphics and Visual Extras. Your changes apply the next time you start the game.\n\nIt's an experimental first release for game build 1.0.2.1. Some larp forks already have a menu like this, and Native Settings doesn't start while that menu is on. Ignition sets the frame rate when it starts the game, so change that one in Ignition.\n\nIt's a ScriptHook VI plugin, so Ignition gives it a small bridge and VISE loads it like its other mods. Made by rdtg.",
+      "description": "Native Settings adds larp's options to the game's own Settings screen. You get new rows under Display, Controller and UI, and two new pages called Graphics and Visual Extras. Each row has an On/Off switch, a slider or a preset, and says its default and whether it needs a restart. Visual Extras keeps separate Xbox and PS5 looks that you can edit.\n\nIt's for game build 1.0.2.1, and most changes apply the next time you start the game. Some larp forks already have a menu like this, and Native Settings doesn't start while that menu is on. Ignition sets the frame rate when it starts the game, so change that one in Ignition.\n\nThis is its VISE edition, so VISE loads it like its other mods. Made by rdtg.",
       "picture": "https://raw.githubusercontent.com/zro-zro-zro-zro/Ignition/main/docs/mods/native-settings.png",
       "page": "https://git.gtahub.st/rdtg/native-settings",
-      "download": "https://git.gtahub.st/rdtg/native-settings/releases/download/release/NativeSettings-hosted-v0.1.1.zip",
+      "download": "https://git.gtahub.st/rdtg/native-settings/releases/download/release3/NativeSettings-vise-v0.2.1.zip",
       "ignition": "1.10.1",
       "steps": [
         {
           "copy": "NativeSettings.asi",
-          "to": "plugins/shvi"
+          "to": "plugins"
         },
         {
           "copy": "NativeSettings.xml",
-          "to": "plugins/shvi"
-        },
-        {
-          "bundled": "shvi-bridge.asi",
           "to": "plugins"
         }
       ],

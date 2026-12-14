@@ -697,6 +697,13 @@ namespace Ignition
             // a fork of larp: what its own launch script passes (options.ini's extra keys, bin\extra-env.txt, ...)
             try { if (ForkLaunch.Apply(pkg, psi) is string fork) Log(fork); }
             catch (Exception ex) { Log("the fork's switches: " + ex.Message); }
+            // VODKA's pipeline warm-up (crates/larp-gpu/src/pipeline/manifest.rs) keeps a list of the pipelines it made,
+            // filed under a fingerprint of the exe, the shader replacements and every LARP_ switch outside its
+            // RUNTIME_ONLY list. A new switch here, or a new value of one, gives a new fingerprint, and then the next
+            // start prepares every pipeline again (1.15.0 did that once by passing LARP_RESOLUTION). Of Ignition's switches,
+            // LARP_RESOLUTION, LARP_ULTRAWIDE, LARP_SKIP_INTRO, LARP_SKIP_BINK, LARP_CONTROLS_INI, LARP_CACHE_DIR,
+            // LARP_DLSS_PATH and LARP_FSR_PATH are in it. So a new VODKA option goes into settings.ini (like DLSS 5
+            // Neural Rendering) or uses a switch in RUNTIME_ONLY, and these keep their names and values.
             // VODKA ignores the resolution in settings.ini. Pass it at launch unless the
             // fork's script or extra-env.txt already supplied an explicit value.
             try

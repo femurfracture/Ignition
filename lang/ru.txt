@@ -4194,3 +4194,33 @@ Ignition не смог сохранить старую сборку:
 
 Switched to {0}. Ignition keeps the other build for a quick switch back.
 Переключено на {0}. Ignition хранит другую сборку, чтобы ты мог быстро вернуться.
+
+NVIDIA's AI relights the picture and adds fine detail on top of the upscaler. It's experimental, and it costs frames and video memory. It runs on native Windows only.
+ИИ от NVIDIA заново освещает картинку и добавляет мелкие детали поверх апскейлера. Это экспериментальная функция, она отнимает кадры и видеопамять. Работает только в обычной Windows.
+
+On RTX 20, 30 and 40 cards, VODKA uses openNR, a community file NVIDIA didn't sign. VODKA checks the file before it loads it. It needs NVIDIA driver 610.88 or newer.
+На картах RTX 20, 30 и 40 VODKA использует openNR, файл от сообщества, который NVIDIA не подписывала. VODKA проверяет файл перед загрузкой. Нужен драйвер NVIDIA 610.88 или новее.
+
+Needs an NVIDIA RTX card.
+Нужна видеокарта NVIDIA RTX.
+
+Its files are in.
+Её файлы на месте.
+
+Get its files first. Open VODKA's own launcher and pick System > Get Runtimes.
+Сначала скачайте её файлы. Откройте собственный лаунчер VODKA и выберите System > Get Runtimes.
+
+Neural Rendering scale
+Масштаб Neural Rendering
+
+Lower sizes cost fewer frames but keep less fine detail.
+Меньшие размеры отнимают меньше кадров, но сохраняют меньше мелких деталей.
+
+nvngx_dlssnr.dll isn't in bin\dlss
+nvngx_dlssnr.dll нет в bin\dlss
+
+nvngx_dlssnr.dll isn't in bin\dlss-nr-compat
+nvngx_dlssnr.dll нет в bin\dlss-nr-compat
+
+yes, experimental
+да, экспериментально

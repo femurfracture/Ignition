@@ -87,6 +87,10 @@ namespace Ignition
             "sl.interposer.dll", "sl.common.dll", "sl.dlss_g.dll", "sl.reflex.dll", "sl.pcl.dll", "nvngx_dlssg.dll",
         };
 
+        /// <summary>The DLSS 5 Neural Rendering file VODKA loads on <paramref name="card"/>, relative to bin\.</summary>
+        public static string NeuralRenderingFile(Card card) =>
+            card != null && card.Rtx && card.RtxSeries >= 50 ? @"dlss\nvngx_dlssnr.dll" : @"dlss-nr-compat\nvngx_dlssnr.dll";
+
         /// <summary>The upscalers and frame generators larp offers, each with whether this PC can use it and why, from
         /// <paramref name="card"/> (the one the game runs on) and the files in <paramref name="bin"/>.</summary>
         public static List<Feature> LarpFeatures(Card card, string bin)
@@ -113,6 +117,14 @@ namespace Ignition
             add("FSR frame generation", fsr, fsr ? "yes" : "FSR's files aren't in bin\\fsr");
             add("MVFG frame generation", true, "yes: larp's own, any card");
             add("DittoSR frame generation", ditto, ditto ? "yes" : "DittoSR's files aren't in bin\\dittosr");
+            // VODKA 0.7.3's DLSS 5 Neural Rendering: NVIDIA's file on RTX 50, openNR's on RTX 20 to 40
+            if (vodka)
+            {
+                bool nr = has(NeuralRenderingFile(card));
+                add("DLSS 5 Neural Rendering", rtx && nr, !rtx ? "needs an NVIDIA RTX card"
+                    : !nr ? (rtx50 ? "nvngx_dlssnr.dll isn't in bin\\dlss" : "nvngx_dlssnr.dll isn't in bin\\dlss-nr-compat")
+                    : "yes, experimental");
+            }
             return f;
         }
 
