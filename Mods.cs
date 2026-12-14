@@ -614,11 +614,21 @@ namespace Ignition
                             string only = step.TryGetValue("only", out object on) ? Convert.ToString(on) : null, skip = step.TryGetValue("skip", out object sk) ? Convert.ToString(sk) : null;
                             bool keep = step.TryGetValue("keep", out object kp) && kp is bool kb && kb; // the player's copy stays
                             bool optional = only != null || skip != null; // the kind-by-kind default: a kind may be missing
-                            foreach (var e in entries.Where(x => rx.IsMatch(x.Path)
+                            // "strip": the zip's top folders left out (a release zip with its version in its folder's name)
+                            int strip = step.TryGetValue("strip", out object st) ? Convert.ToInt32(st) : 0;
+                            string Stripped(string path)
+                            {
+                                for (int i = 0; i < strip; i++) { int at = path.IndexOf('/'); if (at < 0) return null; path = path.Substring(at + 1); }
+                                return path;
+                            }
+                            // "as": the file's name where it goes (Menyoo's dxgi.dll as mods\MenyooDX12.dll)
+                            string asName = step.TryGetValue("as", out object an) ? Path.GetFileName(Convert.ToString(an)) : null;
+                            foreach (var e in entries.Select(x => (Path: Stripped(x.Path), x.Entry)).Where(x => x.Path != null && rx.IsMatch(x.Path)
                                 && (only == null || x.Path.EndsWith(only, StringComparison.OrdinalIgnoreCase))
                                 && (skip == null || !x.Path.EndsWith(skip, StringComparison.OrdinalIgnoreCase))))
                             {
                                 string rel = e.Path.StartsWith(baseDir, StringComparison.OrdinalIgnoreCase) ? e.Path.Substring(baseDir.Length) : Path.GetFileName(e.Path);
+                                if (asName != null) rel = Path.Combine(Path.GetDirectoryName(rel.Replace('/', '\\')) ?? "", asName);
                                 string target = Inside(dest, rel);
                                 if (keep && keptNow != null && keptNow.TryGetValue(target, out byte[] mine)) Put(target, t => File.WriteAllBytes(t, mine));
                                 else Put(target, t => { if (e.Entry != null) e.Entry.ExtractToFile(t, true); else File.Copy(file, t, true); });

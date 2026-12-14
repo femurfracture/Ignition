@@ -242,15 +242,18 @@ namespace Ignition
         /// <summary>Widescreen turned off here: the mod stays installed, but the game starts at 16:9.</summary>
         bool WideOff => Package.ReadIni(pkg.LauncherIni).TryGetValue("ultrawide", out string v) && v.Trim().Equals("off", StringComparison.OrdinalIgnoreCase);
 
-        /// <summary>A key of the mod's settings file: its value, or null.</summary>
-        string WideGet(string key)
+        string WideGet(string key) => IniGet(WideFile, key);
+        void WideSet(string key, string value) => IniSet(WideFile, key, value);
+
+        /// <summary>A key of a mod's settings file: its value, or null (comments start with ;, # or //).</summary>
+        static string IniGet(string file, string key)
         {
             try
             {
-                if (!File.Exists(WideFile)) return null;
-                foreach (string line in File.ReadAllLines(WideFile))
+                if (!File.Exists(file)) return null;
+                foreach (string line in File.ReadAllLines(file))
                 {
-                    string t = Regex.Replace(line, "[;#].*$", "").Trim();
+                    string t = Regex.Replace(line, "([;#]|//).*$", "").Trim();
                     int eq = t.IndexOf('=');
                     if (eq > 0 && t.Substring(0, eq).Trim().Equals(key, StringComparison.OrdinalIgnoreCase)) return t.Substring(eq + 1).Trim();
                 }
@@ -259,15 +262,78 @@ namespace Ignition
             return null;
         }
 
-        /// <summary>Sets a key of the mod's settings file, keeping its comments and other lines.</summary>
-        void WideSet(string key, string value)
+        /// <summary>Sets a key of a mod's settings file, keeping its comments and other lines.</summary>
+        static void IniSet(string file, string key, string value)
         {
-            var lines = File.Exists(WideFile) ? File.ReadAllLines(WideFile).ToList() : new List<string>();
+            var lines = File.Exists(file) ? File.ReadAllLines(file).ToList() : new List<string>();
             var rx = new Regex(@"^\s*" + Regex.Escape(key) + @"\s*=", RegexOptions.IgnoreCase);
             int at = lines.FindIndex(l => rx.IsMatch(l));
             if (at >= 0) lines[at] = key + " = " + value; else lines.Add(key + " = " + value);
-            Directory.CreateDirectory(Path.GetDirectoryName(WideFile));
-            File.WriteAllLines(WideFile, lines);
+            Directory.CreateDirectory(Path.GetDirectoryName(file));
+            File.WriteAllLines(file, lines);
+        }
+
+        // ---- VODKA's built-in ultrawide (VI-Ultrawide by outcome): LARP_ULTRAWIDE=1 at launch, its options in
+        // bin\ultrawide\uw-options.ini, which vodka.exe tops up with the options it lacks
+
+        string VodkaWideFile => Path.Combine(pkg.Bin, "ultrawide", "uw-options.ini");
+        bool VodkaWideOn => Package.ReadIni(pkg.LauncherIni).TryGetValue("vodka_ultrawide", out string v) && v.Trim().Equals("on", StringComparison.OrdinalIgnoreCase);
+        static readonly string[] VodkaWideSizes =
+        {
+            "auto", "2560x1080", "3440x1440", "3840x1600", "5120x1440", "5120x2160",
+            "2752x2064", "2732x2048", "2420x1668", "2360x1640", "2560x1600", "1920x1200", "1920x1080",
+        };
+        static readonly Dictionary<string, string> VodkaWideDevices = new Dictionary<string, string>
+        {
+            ["2752x2064"] = "iPad Pro 13", ["2732x2048"] = "iPad Pro 12.9", ["2420x1668"] = "iPad Pro 11", ["2360x1640"] = "iPad Air 11",
+        };
+        static readonly string[] VodkaWideFill = { "", "true", "stretch" };
+
+        void AddVodkaUltrawide(Action<Control> add)
+        {
+            string file = VodkaWideFile;
+            // a size typed into the file by hand shows in the list as it is
+            string x = IniGet(file, "res_x"), y = IniGet(file, "res_y");
+            string mine = int.TryParse(x, out int w) && int.TryParse(y, out int h) ? w + "x" + h : "auto";
+            var sizes = VodkaWideSizes.Contains(mine) ? VodkaWideSizes : VodkaWideSizes.Concat(new[] { mine }).ToArray();
+            var mode = new Segments(new[] { L.T("Off"), L.T("On") }) { Index = VodkaWideOn ? 1 : 0 };
+            var size = new Picker(sizes.Select(v => v == "auto" ? L.T("Your monitor's size")
+                : v.Replace("x", " × ") + (VodkaWideDevices.TryGetValue(v, out string d) ? " (" + d + ")" : "")).ToArray()) { Index = Array.IndexOf(sizes, mine) };
+            string fill = (IniGet(file, "borderless_fullscreen") ?? "").ToLowerInvariant();
+            var fit = new Segments(new[] { L.T("Off"), L.T("Keep shape"), L.T("Stretch") })
+            { Index = fill == "stretch" || fill == "fill" ? 2 : fill == "true" || fill == "fit" || fill == "1" || fill == "yes" || fill == "on" ? 1 : 0 };
+            double.TryParse((IniGet(file, "fov_scale") ?? "1.0").Replace(',', '.'), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double f);
+            int fi = Array.FindIndex(WideFov, v => Math.Abs(double.Parse(v, System.Globalization.CultureInfo.InvariantCulture) - f) < 0.001);
+            var fov = new Picker(WideFov.Select(v => v == "1.0" ? L.F("Default ({0})", v) : v).ToArray()) { Index = fi < 0 ? Array.IndexOf(WideFov, "1.0") : fi };
+            void Enable() { size.Enabled = fit.Enabled = fov.Enabled = mode.Index == 1; }
+            void Save(Action write)
+            {
+                try { write(); }
+                catch (Exception ex) { SetStatus("uw-options.ini: " + ex.Message, Theme.Bad); return; }
+                Enable();
+                SetStatus(game != null ? L.T("Saved. The game uses it the next time it starts.") : L.T("Saved."), Theme.Good);
+                NoteGameRestart();
+            }
+            mode.Changed += (s, e) => Save(() => Package.WriteIni(pkg.LauncherIni, new Dictionary<string, string> { ["vodka_ultrawide"] = mode.Index == 1 ? "on" : "off" }));
+            size.Changed += (s, e) => Save(() =>
+            {
+                string v = sizes[size.Index];
+                bool auto = v == "auto";
+                IniSet(file, "auto_res", auto ? "true" : "false");
+                IniSet(file, "res_x", auto ? "" : v.Split('x')[0]);
+                IniSet(file, "res_y", auto ? "" : v.Split('x')[1]);
+            });
+            fit.Changed += (s, e) => Save(() => IniSet(file, "borderless_fullscreen", VodkaWideFill[fit.Index]));
+            fov.Changed += (s, e) => Save(() => IniSet(file, "fov_scale", WideFov[fov.Index] == "1.0" ? "" : WideFov[fov.Index]));
+            add(OptionRow(L.T("Ultrawide"), mode));
+            add(Hint(L.T("VODKA's built-in VI-Ultrawide by outcome. It runs the game at the size of your screen, like an ultrawide monitor or a tablet you stream to.")));
+            add(OptionRow(L.T("Screen size"), size));
+            add(Hint(L.T("3440 × 1440 and the 16:10 sizes in Resolution win over this size. Leave Resolution at Default or a 16:9 size. For any other size, type res_x and res_y into bin\\ultrawide\\uw-options.ini.")));
+            add(OptionRow(L.T("Fill the screen"), fit));
+            add(Hint(L.T("Keep shape fits the picture with black bars where the shapes differ. Stretch fills the whole screen and can distort the picture.")));
+            add(OptionRow(L.T("Field of view"), fov));
+            add(Hint(L.T("Below 1 moves the camera closer, above 1 moves it further away. At 32:9, try 0.85 or 0.9.")));
+            Enable();
         }
 
         /// <summary>Shows the widescreen rows while the mod is installed, with the file's values.</summary>
@@ -645,7 +711,7 @@ namespace Ignition
                             gameOptionRows.Add(row);
                             add(row);
                             if (LarpSettings.About.TryGetValue(o.Key, out string about)) add(Hint(L.T(about)));
-                            if (o.Key == "resolution") AddWidescreen(add);
+                            if (o.Key == "resolution") { AddWidescreen(add); if (VodkaGraphics()) AddVodkaUltrawide(add); }
                         }
                     }
                 }

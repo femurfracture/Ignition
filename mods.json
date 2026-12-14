@@ -155,6 +155,44 @@
       "darner": false
     },
     {
+      "id": "menyoo-dx12",
+      "name": "Menyoo DX12",
+      "author": "joeplenty",
+      "category": "Trainer",
+      "summary": "A big mod menu and trainer with vehicles, outfits, an object spooner, first person and story mode co-op.",
+      "description": "Menyoo DX12 is a mod menu drawn over the game. It spawns and tunes vehicles with mod shop parts, neon and nitrous, changes outfits, gives weapons and saved loadouts, teleports you to your waypoint, and has a first person camera and an object spooner on F9. Its search box finds any option by name.\n\nPress F7 in the game to open it (controller: RB + d-pad down, or R1 + down on PlayStation). F6 teleports you to your waypoint. You can change the keys in its Settings, or as open_key in mods\\menyooStuff\\menyooConfig.ini.\n\nMenyoo Online lets two to four players share one story mode world, through Menyoo's relays or a server of your own.\n\nIt goes into larp's mods folder with its menyooStuff folder, where larp loads it when the game starts. Your settings and saved vehicles, outfits and maps stay in menyooStuff when you update it. Made by joeplenty.",
+      "picture": "https://raw.githubusercontent.com/joeplenty/menyoo-dx12/main/docs/screenshots/ui_01_overview.png",
+      "gallery": [
+        "https://raw.githubusercontent.com/joeplenty/menyoo-dx12/main/docs/screenshots/ui_02_customs_neon.png",
+        "https://raw.githubusercontent.com/joeplenty/menyoo-dx12/main/docs/screenshots/ui_03_armory_squad.png",
+        "https://raw.githubusercontent.com/joeplenty/menyoo-dx12/main/docs/screenshots/ui_04_world_themes.png"
+      ],
+      "page": "https://github.com/joeplenty/menyoo-dx12",
+      "github": "joeplenty/menyoo-dx12",
+      "asset": "^Menyoo-DX12-v[0-9.]+-Windows-x64[.]zip$",
+      "ignition": "1.15.0",
+      "steps": [
+        {
+          "copy": "dxgi.dll",
+          "strip": 1,
+          "as": "MenyooDX12.dll",
+          "to": "mods"
+        },
+        {
+          "copy": "menyooStuff/**",
+          "strip": 1,
+          "to": "mods/menyooStuff"
+        },
+        {
+          "copy": "menyooStuff/menyooConfig.ini",
+          "strip": 1,
+          "to": "mods/menyooStuff",
+          "keep": true
+        }
+      ],
+      "darner": false
+    },
+    {
       "id": "pool-plus",
       "name": "Pool+",
       "author": "jayem1427",

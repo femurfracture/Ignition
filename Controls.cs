@@ -1506,10 +1506,20 @@ namespace Ignition
 
         public bool Link { get; set; }
 
+        /// <summary>A see-through dark box behind the text, so it reads on a bright picture. Measure counts the box in.</summary>
+        public bool Backdrop { get; set; }
+        /// <summary>How far the text sits inside the box on the left (0 without one), so a layout can line the text up.</summary>
+        public int PadX => Backdrop && Text.Length > 0 ? Px(8) : 0;
+        int PadY => Backdrop && Text.Length > 0 ? Px(3) : 0;
+        int Px(float v) => (int)Math.Round(v * DeviceDpi / 96f * Theme.Zoom);
+
         protected override void OnTextChanged(EventArgs e) { Invalidate(); base.OnTextChanged(e); }
 
-        public Size Measure(Graphics g, int maxWidth) =>
-            TextRenderer.MeasureText(g, Text, Theme.Z(Font), new Size(maxWidth, 0), TextFormatFlags.WordBreak);
+        public Size Measure(Graphics g, int maxWidth)
+        {
+            var s = TextRenderer.MeasureText(g, Text, Theme.Z(Font), new Size(Math.Max(1, maxWidth - PadX * 2), 0), TextFormatFlags.WordBreak);
+            return new Size(s.Width + PadX * 2, s.Height + PadY * 2);
+        }
 
         /// <summary>A picture shown instead of the text (the game's logo), fitted into the label.</summary>
         public Image Picture { get; set; }
@@ -1540,7 +1550,16 @@ namespace Ignition
             }
             var zf = Theme.Z(Font);
             var f = Link && hover ? new Font(zf, FontStyle.Underline) : zf;
-            TextRenderer.DrawText(e.Graphics, Text, f, ClientRectangle, ForeColor, TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
+            var text = ClientRectangle;
+            if (PadX > 0)
+            {
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                using (var path = Theme.RoundedExact(new RectangleF(0, 0, Width - 1, Height - 1), Px(6)))
+                using (var b = new SolidBrush(Color.FromArgb(150, 0, 0, 0)))
+                    e.Graphics.FillPath(b, path);
+                text.Inflate(-PadX, -PadY);
+            }
+            TextRenderer.DrawText(e.Graphics, Text, f, text, ForeColor, TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
             if (!ReferenceEquals(f, zf)) f.Dispose();
         }
     }

@@ -703,8 +703,14 @@ namespace Ignition
             {
                 if (!psi.EnvironmentVariables.ContainsKey("LARP_RESOLUTION") && VodkaResolution() is string size)
                     psi.EnvironmentVariables["LARP_RESOLUTION"] = size;
+                // its built-in ultrawide, as VODKA's own launcher's Ultrawide switch turns it on
+                if (!psi.EnvironmentVariables.ContainsKey("LARP_ULTRAWIDE") && VodkaGraphics() && VodkaWideOn)
+                    psi.EnvironmentVariables["LARP_ULTRAWIDE"] = "1";
+                // VODKA loads mods from bin\mods by itself, so it gets larp's mods folder, where Ignition puts them
+                if (!psi.EnvironmentVariables.ContainsKey("LARP_MODS_DIR") && VodkaGraphics() && Directory.Exists(pkg.ModsFolder))
+                    psi.EnvironmentVariables["LARP_MODS_DIR"] = pkg.ModsFolder;
             }
-            catch (Exception ex) { Log("VODKA resolution: " + ex.Message); }
+            catch (Exception ex) { Log("VODKA's switches: " + ex.Message); }
         }
 
         /// <summary>Whether larp's settings.ini sets ds_haptics itself.</summary>

@@ -4164,3 +4164,33 @@ README von larp-dilih öffnen
 
 The disk has {0} free, and the backup needs about {1}.
 Auf dem Laufwerk sind {0} frei, die Sicherung braucht etwa {1}.
+
+Ultrawide
+Ultrawide
+
+VODKA's built-in VI-Ultrawide by outcome. It runs the game at the size of your screen, like an ultrawide monitor or a tablet you stream to.
+Das eingebaute VI-Ultrawide von outcome in VODKA. Es lässt das Spiel in der Größe deines Bildschirms laufen, etwa auf einem Ultrawide-Monitor oder einem Tablet, auf das du streamst.
+
+Your monitor's size
+Größe deines Monitors
+
+3440 × 1440 and the 16:10 sizes in Resolution win over this size. Leave Resolution at Default or a 16:9 size. For any other size, type res_x and res_y into bin\ultrawide\uw-options.ini.
+3440 × 1440 und die 16:10-Größen unter Auflösung haben Vorrang vor dieser Größe. Lass Auflösung auf Standard oder einer 16:9-Größe. Für jede andere Größe trag res_x und res_y in bin\ultrawide\uw-options.ini ein.
+
+Fill the screen
+Bildschirm füllen
+
+Keep shape
+Form behalten
+
+Stretch
+Strecken
+
+Keep shape fits the picture with black bars where the shapes differ. Stretch fills the whole screen and can distort the picture.
+Form behalten passt das Bild mit schwarzen Balken ein, wo die Formen abweichen. Strecken füllt den ganzen Bildschirm und kann das Bild verzerren.
+
+Ignition couldn't keep the old build:
+Ignition konnte den alten Build nicht behalten:
+
+Switched to {0}. Ignition keeps the other build for a quick switch back.
+Zu {0} gewechselt. Ignition behält den anderen Build, damit du schnell zurückwechseln kannst.

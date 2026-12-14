@@ -324,6 +324,7 @@ namespace Ignition
             hero.ShadeKind = Shelled ? (ShellKind == "showcase" ? "showcase" : "none") : playLayout == "centered" ? "middle" : "left";
             int W = hero.ClientSize.Width, H = hero.ClientSize.Height;
             if (W <= 0 || H <= 0) return;
+            heroStatus.Backdrop = heroFolder.Backdrop = !(Shelled && ShellKind == "showcase"); // showcase has them on its own dark panels
             if (Shelled) hero.SetPictureSpan(W, W);
             else hero.SetPictureSpan(ClientSize.Width - Z(278), ClientSize.Width - Z(100));
             Rectangle? shellCards = null;
@@ -385,11 +386,14 @@ namespace Ignition
                 var ss = heroSub.Measure(g, textW);
                 heroSub.Bounds = new Rectangle(left + Z(1), y, textW, ss.Height);
                 y = heroSub.Bottom + Z(4);
-                var st = heroStatus.Measure(g, textW);
-                heroStatus.Bounds = new Rectangle(left + Z(1), y, textW, st.Height);
-                y = heroStatus.Bottom + Z(3);
-                var fs = heroFolder.Measure(g, textW);
-                heroFolder.Bounds = new Rectangle(left + Z(1), y, Math.Min(fs.Width, textW), fs.Height);
+                // the status and the folder on their boxes, the text lined up with the line above
+                foreach (var l in new[] { heroStatus, heroFolder })
+                {
+                    int lw = textW + l.PadX * 2;
+                    var ls = l.Measure(g, lw);
+                    l.Bounds = new Rectangle(left + Z(1) - l.PadX, y, Math.Min(ls.Width, lw), ls.Height);
+                    y = l.Bottom + Z(3);
+                }
                 if (playLayout == "minimal") textW = Math.Min(W - left - Z(40), Z(720));
                 LayoutPlaytimeLeft(g, left, heroFolder.Bottom, textW);
 
@@ -2924,6 +2928,17 @@ namespace Ignition
                 dropMods = pick == 1;
                 u.KeepMods = !dropMods;
                 Log("larp update " + (dropMods ? "without" : "with") + " mods (" + what + ")");
+            }
+            // a switch to a build from another repository: the one here goes onto the shelf. One from a zip or folder (no
+            // release tag) can't be told apart from the build it replaced, so it goes as before.
+            var here = Package.ReadIni(pkg.LauncherIni);
+            string hereRepo = here.TryGetValue("larp_repo_installed", out string hr) ? hr : GitHub.DefaultLarpRepo;
+            string hereTag = here.TryGetValue("larp_tag_installed", out string ht) ? ht : "";
+            if (!u.IsPatch && !pkg.IsDarner && installingFrom != null && hereTag.Length > 0 && File.Exists(pkg.LarpExe)
+                && !installingFrom.Equals(hereRepo, StringComparison.OrdinalIgnoreCase))
+            {
+                u.ShelveAs = hereRepo;
+                u.ShelveTag = hereTag;
             }
             updating = true;
             UpdatePresence();

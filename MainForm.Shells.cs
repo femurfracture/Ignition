@@ -261,8 +261,9 @@ namespace Ignition
 
         void Place(Graphics g, OverlayLabel l, int x, int y, int maxW)
         {
-            var s = l.Measure(g, Math.Max(1, maxW));
-            l.Bounds = new Rectangle(x, y, Math.Min(s.Width, maxW), s.Height);
+            maxW = Math.Max(1, maxW) + l.PadX * 2; // a label on a box: the text where x says, the box around it
+            var s = l.Measure(g, maxW);
+            l.Bounds = new Rectangle(x - l.PadX, y, Math.Min(s.Width, maxW), s.Height);
         }
 
         void PlaceRight(Graphics g, OverlayLabel l, int right, int y, int maxW)
@@ -470,8 +471,8 @@ namespace Ignition
             consoleBox.Bounds = new Rectangle(playButton.Right + Z(10), by, Z(210), Z(52));
             menuButton.Bounds = new Rectangle(consoleBox.Right + Z(10), by, Z(52), Z(52));
             menuButton.Visible = true;
-            var ss = heroStatus.Measure(g, iw);
-            heroStatus.Bounds = new Rectangle(ix, Math.Max(heroSub.Bottom + Z(8), by - Z(14) - ss.Height), Math.Min(ss.Width, iw), ss.Height);
+            var ss = heroStatus.Measure(g, iw + heroStatus.PadX * 2);
+            heroStatus.Bounds = new Rectangle(ix - heroStatus.PadX, Math.Max(heroSub.Bottom + Z(8), by - Z(14) - ss.Height), Math.Min(ss.Width, iw + heroStatus.PadX * 2), ss.Height);
 
             // the status column: the figures, then updates
             int rx = card.Right + gap, rw = W - m - rx, pad = Z(20), rin = rw - pad * 2;
@@ -557,8 +558,8 @@ namespace Ignition
             menuButton.Visible = true;
             consoleBox.Bounds = new Rectangle(menuButton.Left - Z(10) - Z(200), playButton.Top, Z(200), Z(54));
             int fw = Math.Max(Z(80), consoleBox.Left - ix - Z(24));
-            var fs = heroFolder.Measure(g, fw);
-            heroFolder.Bounds = new Rectangle(ix, pb - fs.Height - Z(2), Math.Min(fs.Width, fw), fs.Height);
+            var fs = heroFolder.Measure(g, fw + heroFolder.PadX * 2);
+            heroFolder.Bounds = new Rectangle(ix - heroFolder.PadX, pb - fs.Height - Z(2), Math.Min(fs.Width, fw + heroFolder.PadX * 2), fs.Height);
             // the play time above Play, where the banner is shaded
             var vs = playtimeValue.Measure(g, Z(300));
             PlaceRight(g, playtimeValue, pr, playButton.Top - Z(14) - vs.Height, Z(300));

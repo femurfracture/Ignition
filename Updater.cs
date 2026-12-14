@@ -45,6 +45,10 @@ namespace Ignition
         /// <summary>A full update replaces bin\ as a whole: with this set (as it is unless the player says otherwise),
         /// VISE, mod files, ReShade and optional NVIDIA runtimes missing from the new build come along.</summary>
         public bool KeepMods { get; set; } = true;
+        /// <summary>A switch to another build: the repository and release tag of the larp it replaces, whose bin\ then goes
+        /// onto the shelf (<see cref="Shelf"/>) for a quick switch back. Null for an update of the same build.</summary>
+        public string ShelveAs { get; set; }
+        public string ShelveTag { get; set; }
         /// <summary>The first line of the zip's BUILD.txt ("larp.exe built 2026-12-05 05:57:42; ...").</summary>
         public string BuildLine { get; private set; } = "";
         /// <summary>An update-only zip (larp's -UPDATE release, with INSTALL-UPDATE.txt): it brings larp.exe, its scripts
@@ -759,7 +763,11 @@ namespace Ignition
                 throw;
             }
 
-            // 3. the leftovers (the old launcher exe stays in .update-old\ while it runs; the next start clears it)
+            // 3. a switch to another build: its old bin\ goes onto the shelf; if that fails, it goes with the leftovers as before
+            if (ShelveAs != null && !IsPatch && Directory.Exists(Path.Combine(old, "bin")))
+                try { Shelf.Put(root, ShelveAs, ShelveTag, Path.Combine(old, "bin")); }
+                catch (Exception ex) { say(L.T("Ignition couldn't keep the old build:") + " " + ex.Message); }
+            // the leftovers (the old launcher exe stays in .update-old\ while it runs; the next start clears it)
             Cleanup(root);
             // a larp folder that was played from has its saves and settings in data\: brought along when there are
             // none here yet (the first start); otherwise Saves > Transfer saves is the way, which asks first
@@ -857,6 +865,27 @@ namespace Ignition
                 s = s.Substring(0, nl + 1) + "\nIgnition.exe does all of the below in one window; the scripts in scripts\\ do the same without it.\n"
                     + "The launcher's pictures and fonts are in assets\\ (backgrounds\\, fonts\\, logos\\).\n" + s.Substring(nl + 1);
             File.WriteAllText(path, s, Utf8);
+        }
+    }
+
+    /// <summary>The builds of larp put aside when another one is picked: builds\&lt;owner_name&gt;\bin, with shelf.ini
+    /// saying its repository and release tag. Picking one again brings it back at once, with everything that was in its
+    /// bin\. Saves and settings stay in data\, which every build shares.</summary>
+    static class Shelf
+    {
+        public static string Dir(string root, string repo) => Path.Combine(root, "builds", Regex.Replace(repo, @"[^A-Za-z0-9._-]", "_"));
+        public static bool Has(string root, string repo) => File.Exists(Path.Combine(Dir(root, repo), "bin", "larp.exe"));
+        public static string Tag(string root, string repo) =>
+            Package.ReadIni(Path.Combine(Dir(root, repo), "shelf.ini")).TryGetValue("tag", out string t) ? t : "";
+
+        /// <summary>Moves <paramref name="bin"/> onto the shelf as <paramref name="repo"/>'s, in place of any put there before.</summary>
+        public static void Put(string root, string repo, string tag, string bin)
+        {
+            string dir = Dir(root, repo), to = Path.Combine(dir, "bin");
+            if (Directory.Exists(to)) Directory.Delete(to, true);
+            Directory.CreateDirectory(dir);
+            Directory.Move(bin, to);
+            Package.WriteIni(Path.Combine(dir, "shelf.ini"), new Dictionary<string, string> { ["repo"] = repo, ["tag"] = tag ?? "" });
         }
     }
 }

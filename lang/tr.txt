@@ -4164,3 +4164,33 @@ larp-dilih README dosyasını aç
 
 The disk has {0} free, and the backup needs about {1}.
 Diskte {0} boş alan var, yedek için yaklaşık {1} gerekiyor.
+
+Ultrawide
+Ultra geniş
+
+VODKA's built-in VI-Ultrawide by outcome. It runs the game at the size of your screen, like an ultrawide monitor or a tablet you stream to.
+outcome'un VODKA'ya yerleşik VI-Ultrawide'ı. Oyunu ekranının boyutunda çalıştırır, örneğin ultra geniş bir monitörde ya da yayın yaptığın bir tablette.
+
+Your monitor's size
+Monitörünün boyutu
+
+3440 × 1440 and the 16:10 sizes in Resolution win over this size. Leave Resolution at Default or a 16:9 size. For any other size, type res_x and res_y into bin\ultrawide\uw-options.ini.
+3440 × 1440 ve Çözünürlük'teki 16:10 boyutları bu boyuttan önce gelir. Çözünürlük'ü Varsayılan'da ya da bir 16:9 boyutunda bırak. Başka herhangi bir boyut için res_x ve res_y değerlerini bin\ultrawide\uw-options.ini dosyasına yaz.
+
+Fill the screen
+Ekranı doldur
+
+Keep shape
+Şekli koru
+
+Stretch
+Uzat
+
+Keep shape fits the picture with black bars where the shapes differ. Stretch fills the whole screen and can distort the picture.
+Şekli koru, şekillerin farklı olduğu yerlerde resmi siyah çubuklarla sığdırır. Uzat tüm ekranı doldurur ve resmi bozabilir.
+
+Ignition couldn't keep the old build:
+Ignition eski build'i tutamadı:
+
+Switched to {0}. Ignition keeps the other build for a quick switch back.
+{0} sürümüne geçildi. Ignition hızlı geri dönüş için diğer build'i tutuyor.

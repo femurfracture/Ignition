@@ -108,8 +108,57 @@ namespace Ignition
             ShowCustomPanel(false);
             customChosen = false;
             if (here) { RevertLayerPills(); PickLayer("larp"); return; } // from Darner, back to the larp that is here
+            if (!darner && chosenLayer != "darner" && Unshelve(repo)) { RevertLayerPills(); return; }
             SetLarpRepo(repo, lookUp: true, custom: false);
             RevertLayerPills();
+        }
+
+        /// <summary>A build picked that is on the shelf comes back at once: the one here goes onto the shelf in its place,
+        /// and the mods, VISE and ReShade come along as an update brings them. Then GitHub is asked whether it has a newer
+        /// release. False when nothing is shelved for it, or the larp here came from a zip or folder (the shelf can't tell
+        /// that one apart); then it downloads as before.</summary>
+        bool Unshelve(string repo)
+        {
+            if (pkg.IsDarner || !Shelf.Has(pkg.Root, repo) || !File.Exists(pkg.LarpExe)) return false;
+            var ini = Package.ReadIni(pkg.LauncherIni);
+            string hereRepo = ini.TryGetValue("larp_repo_installed", out string hr) ? hr : GitHub.DefaultLarpRepo;
+            string hereTag = ini.TryGetValue("larp_tag_installed", out string ht) ? ht : "";
+            if (hereTag.Length == 0 || hereRepo.Equals(repo, StringComparison.OrdinalIgnoreCase)) return false;
+            string shelf = Shelf.Dir(pkg.Root, repo), from = Path.Combine(shelf, "bin"), tag = Shelf.Tag(pkg.Root, repo);
+            string parked = Path.Combine(pkg.Root, ".shelf-swap");
+            try
+            {
+                Vise.CarryOver(pkg.Bin, from);
+                new ModInstaller(pkg.Larp, () => null).CarryOver(from);
+                ReShade.CarryOver(pkg.Bin, from);
+                if (Directory.Exists(parked)) Directory.Delete(parked, true);
+                Directory.Move(pkg.Bin, parked);
+                try { Directory.Move(from, pkg.Bin); }
+                catch { Directory.Move(parked, pkg.Bin); throw; }
+            }
+            catch (Exception ex) { Log("switch from the shelf: " + ex.Message); return false; }
+            try { Directory.Delete(shelf, true); } catch { }
+            try { Shelf.Put(pkg.Root, hereRepo, hereTag, parked); }
+            catch (Exception ex)
+            {
+                Log("the build switched from couldn't go onto the shelf: " + ex.Message);
+                try { Directory.Delete(parked, true); } catch { }
+            }
+            try
+            {
+                Package.WriteIni(pkg.LauncherIni, new Dictionary<string, string>
+                    { ["larp_repo_installed"] = repo, ["larp_tag_installed"] = tag, ["larp_pin"] = "" });
+            }
+            catch (Exception ex) { Log("launcher.ini: " + ex.Message); }
+            SetLarpRepo(repo, lookUp: false, custom: false);
+            string info = pkg.BuildInfo();
+            Log("switched to " + repo + " " + tag + " from the shelf; " + hereRepo + " " + hereTag + " went onto it");
+            if (buildNote != null) buildNote.Text = BuildText(info);
+            try { LoadSettings(); } catch { }
+            UpdateVersionNote();
+            SetStatus(L.F("Switched to {0}. Ignition keeps the other build for a quick switch back.", PackageUpdate.Describe(info) ?? GitHub.Builds[Math.Max(0, LarpBuild)].Label), Theme.Good);
+            StartGitHubCheck(false);
+            return true;
         }
 
         /// <summary>Opens or closes Custom's panel, sliding (at once while the page is being built).</summary>
