@@ -92,7 +92,7 @@
       "category": "Interface",
       "summary": "Console-style achievements: 54 of them worth 1,000 Gamerscore, with a list overlay and a note when you unlock one.",
       "description": "Meritline tracks 54 achievements worth 1,000 Gamerscore while you play. It picks up the ones you earned before you installed it, shows progress on the longer ones, and plays a short note with a sound when you unlock one. Your progress stays on your PC, in %LOCALAPPDATA%\\victory\\Achievements, and nothing goes to Xbox Live.\n\nPress Ctrl + Shift + F8 in the game to open the list, or the Xbox button on a controller. Page Up and Page Down or the d-pad turn the pages, and B closes it. The game pauses while the list is open. If the Xbox button opens Xbox Game Bar instead, turn off the Game Bar's controller shortcut in Windows Settings > Gaming > Game Bar.\n\nThe achievement names follow the game's language (14 languages), and the overlay's own text follows larp's F10 menu language. Meritline is a pre-release, tested on larp's AMD build with the Xbox Series S profile. It's a plain DLL, so Ignition gives it a small bridge and VISE loads it like its other mods. Made by iamdopamine.",
-      "picture": "https://raw.githubusercontent.com/zro-zro-zro-zro/Ignition/main/docs/mods/meritline.png",
+      "picture": "https://raw.githubusercontent.com/femurfracture/Ignition/main/docs/mods/meritline.png",
       "page": "https://github.com/iamdopamine/Meritline",
       "github": "iamdopamine/Meritline",
       "asset": "^Achievements[.]dll$",
@@ -227,9 +227,9 @@
       "category": "Interface",
       "summary": "Keeps the game's window titled Grand Theft Auto VI, with the game's logo as its icon.",
       "description": "The game names its window after its codename, \"Americas\", and larp writes that title again every second. Ignition renames the window from outside, so the title flips between the two names. Window Title runs inside the game through VISE and changes each new title before Windows shows it, so the taskbar, Alt+Tab and the title bar always say Grand Theft Auto VI. It keeps the game's logo as the window's icon the same way. With Ignition 1.11.1 or later, a right-click on the game in the taskbar also shows Grand Theft Auto VI in place of larp.exe.\n\nIt follows Settings > \"Show the frame rate in the game window's title\". Off takes larp's frame rate out of the title, and on keeps it after the name. Made by femurfracture.",
-      "picture": "https://raw.githubusercontent.com/zro-zro-zro-zro/Window-Title/main/docs/cover.png",
-      "page": "https://github.com/zro-zro-zro-zro/Window-Title",
-      "github": "zro-zro-zro-zro/Window-Title",
+      "picture": "https://raw.githubusercontent.com/femurfracture/Window-Title/main/docs/cover.png",
+      "page": "https://github.com/femurfracture/Window-Title",
+      "github": "femurfracture/Window-Title",
       "asset": "^window-title[.]asi$",
       "steps": [
         {
@@ -245,9 +245,9 @@
       "category": "Interface",
       "summary": "Shows your Ignition account's name in the game, in place of \"Player\".",
       "description": "larp and Darner name their one offline player \"Player\", and the game shows that name in the bottom right corner, beside the account picker. Account Name runs inside the game through VISE and gives the game the name of the account you play with in Ignition (Settings > Accounts) instead.\n\nSwitch accounts in Ignition before you start the game. The account picker's key in the game doesn't switch them. Made by femurfracture.",
-      "picture": "https://raw.githubusercontent.com/zro-zro-zro-zro/Account-Name/main/docs/cover.png",
-      "page": "https://github.com/zro-zro-zro-zro/Account-Name",
-      "github": "zro-zro-zro-zro/Account-Name",
+      "picture": "https://raw.githubusercontent.com/femurfracture/Account-Name/main/docs/cover.png",
+      "page": "https://github.com/femurfracture/Account-Name",
+      "github": "femurfracture/Account-Name",
       "asset": "^account-name[.]asi$",
       "ignition": "1.10.2",
       "steps": [
@@ -337,7 +337,7 @@
       "category": "Gameplay",
       "summary": "Unlocks doors as you walk up to them and takes you into interiors the story keeps closed.",
       "description": "Open All Interiors unlocks doors as you walk up to them and opens 733 places the story marks as unavailable. You can keep your weapons out indoors, and you can teleport straight into interiors by name.\n\nOpen the VISE menu with F4 and choose Extensions & Custom Menus > Open Access. Ctrl + Shift + O turns everything on or off, Ctrl + Shift + N teleports you into the next interior and Ctrl + Shift + B takes you back.\n\nUse a separate save for it, because it changes what the story lets you do. It leaves the prison, the corrections department and two safehouses alone, since opening those let players use Lucia while the story has her in jail. Made by AvixWinner.",
-      "picture": "https://raw.githubusercontent.com/zro-zro-zro-zro/Ignition/main/art/thumbs/just-moved-in.jpg",
+      "picture": "https://raw.githubusercontent.com/femurfracture/Ignition/main/art/thumbs/just-moved-in.jpg",
       "page": "https://github.com/AvixWinner/open-all-interiors",
       "version": "1",
       "download": "https://github.com/AvixWinner/open-all-interiors/releases/download/v1/open-all-interiors-v1.zip",
@@ -357,7 +357,7 @@
       "category": "Interface",
       "summary": "Puts larp's own options into the game's Settings screen, with new Graphics and Visual Extras pages.",
       "description": "Native Settings adds larp's options to the game's own Settings screen. You get new rows under Display, Controller and UI, and two new pages called Graphics and Visual Extras. Each row has an On/Off switch, a slider or a preset, and says its default and whether it needs a restart. Visual Extras keeps separate Xbox and PS5 looks that you can edit.\n\nIt's for game build 1.0.2.1, and most changes apply the next time you start the game. Some larp forks already have a menu like this, and Native Settings doesn't start while that menu is on. Ignition sets the frame rate when it starts the game, so change that one in Ignition.\n\nThis is its VISE edition, so VISE loads it like its other mods. Made by rdtg.",
-      "picture": "https://raw.githubusercontent.com/zro-zro-zro-zro/Ignition/main/docs/mods/native-settings.png",
+      "picture": "https://raw.githubusercontent.com/femurfracture/Ignition/main/docs/mods/native-settings.png",
       "page": "https://git.gtahub.st/rdtg/native-settings",
       "download": "https://git.gtahub.st/rdtg/native-settings/releases/download/release3/NativeSettings-vise-v0.2.1.zip",
       "ignition": "1.10.1",
@@ -380,9 +380,9 @@
       "category": "Controller",
       "summary": "Every car pulls different. Heavy brakes, light throttles, and triggers that kick back when you slide.",
       "description": "Kickback gives the DualSense's adaptive triggers a real feel while you drive, in place of larp's one bump at 70% on R2. Every car gets its own throttle and brake resistance from its weight, length and top speed: a small car barely resists, a van a lot, a bus or truck close to the controller's maximum. Both triggers knock like a gun on full auto when the tyres skid, on a burnout or when you rev high standing still. The harder you slide, the harder the knocks, and the ground changes them like it does for real tyres. With the engine off both triggers are free, and out of the car they're larp's again.\n\nPress 0 in the game to turn it on and off and compare. Your own settings go in bin\\plugins\\Kickback.user.ini, with the same keys as Kickback.ini. Updates replace Kickback.ini and never touch Kickback.user.ini.\n\nKickback needs a DualSense and larp's adaptive triggers on. It's a VISE plugin. Made by femurfracture.",
-      "picture": "https://raw.githubusercontent.com/zro-zro-zro-zro/Kickback/main/docs/cover.png",
-      "page": "https://github.com/zro-zro-zro-zro/Kickback",
-      "github": "zro-zro-zro-zro/Kickback",
+      "picture": "https://raw.githubusercontent.com/femurfracture/Kickback/main/docs/cover.png",
+      "page": "https://github.com/femurfracture/Kickback",
+      "github": "femurfracture/Kickback",
       "asset": "^Kickback-[0-9.]+[.]zip$",
       "ignition": "1.11.3",
       "steps": [
@@ -404,9 +404,9 @@
       "category": "Interface",
       "summary": "Hides larp's Compiling pipelines bar at the top of the screen.",
       "description": "NoCompileBar hides the Compiling pipelines bar larp shows at the top of the screen. larp still compiles and saves its pipelines as before, you just don't see the bar.\n\nOn the first start after a larp update the game waits on the title screen while it compiles, and without the bar that wait shows nothing, so give it a moment. If a larp version changes the code it looks for, it changes nothing and says so in bin\\vise.log.\n\nIt's a VISE plugin for larp. Made by femurfracture.",
-      "picture": "https://raw.githubusercontent.com/zro-zro-zro-zro/NoCompileBar/main/docs/cover.png",
-      "page": "https://github.com/zro-zro-zro-zro/NoCompileBar",
-      "github": "zro-zro-zro-zro/NoCompileBar",
+      "picture": "https://raw.githubusercontent.com/femurfracture/NoCompileBar/main/docs/cover.png",
+      "page": "https://github.com/femurfracture/NoCompileBar",
+      "github": "femurfracture/NoCompileBar",
       "asset": "^NoCompileBar-[0-9.]+[.]zip$",
       "steps": [
         {
@@ -424,13 +424,13 @@
       "category": "Save file",
       "summary": "A save at 100%, with its newest save at The End of the Road.",
       "description": "A save at 100%, shared by somewherehigh#3635. It has three save slots. The newest one is an autosave at The End of the Road, and the others are at South Leonida Real Estate and Company Cars.\n\nAdd to my saves puts its slots in place of your slots with the same names, after Ignition backs up every save. Remove takes it out and puts your own saves back.",
-      "picture": "https://raw.githubusercontent.com/zro-zro-zro-zro/Ignition/main/art/thumbs/end-of-the-road.jpg",
+      "picture": "https://raw.githubusercontent.com/femurfracture/Ignition/main/art/thumbs/end-of-the-road.jpg",
       "gallery": [
-        "https://raw.githubusercontent.com/zro-zro-zro-zro/Ignition/main/art/thumbs/south-leonida-real-estate.jpg",
-        "https://raw.githubusercontent.com/zro-zro-zro-zro/Ignition/main/art/thumbs/company-cars.jpg"
+        "https://raw.githubusercontent.com/femurfracture/Ignition/main/art/thumbs/south-leonida-real-estate.jpg",
+        "https://raw.githubusercontent.com/femurfracture/Ignition/main/art/thumbs/company-cars.jpg"
       ],
-      "page": "https://github.com/zro-zro-zro-zro/Ignition/tree/main/saves",
-      "download": "https://raw.githubusercontent.com/zro-zro-zro-zro/Ignition/main/saves/save-100.zip",
+      "page": "https://github.com/femurfracture/Ignition/tree/main/saves",
+      "download": "https://raw.githubusercontent.com/femurfracture/Ignition/main/saves/save-100.zip",
       "ignition": "1.12.0",
       "steps": [
         {
@@ -447,9 +447,9 @@
       "category": "Save file",
       "summary": "A save at 70%, at Company Cars.",
       "description": "A save at 70%, shared by somewherehigh#3635. All three of its save slots are at Company Cars, the newest one an autosave.\n\nAdd to my saves puts its slots in place of your slots with the same names, after Ignition backs up every save. Remove takes it out and puts your own saves back.",
-      "picture": "https://raw.githubusercontent.com/zro-zro-zro-zro/Ignition/main/art/thumbs/company-cars.jpg",
-      "page": "https://github.com/zro-zro-zro-zro/Ignition/tree/main/saves",
-      "download": "https://raw.githubusercontent.com/zro-zro-zro-zro/Ignition/main/saves/save-70.zip",
+      "picture": "https://raw.githubusercontent.com/femurfracture/Ignition/main/art/thumbs/company-cars.jpg",
+      "page": "https://github.com/femurfracture/Ignition/tree/main/saves",
+      "download": "https://raw.githubusercontent.com/femurfracture/Ignition/main/saves/save-70.zip",
       "ignition": "1.12.0",
       "steps": [
         {
@@ -466,9 +466,9 @@
       "category": "Save file",
       "summary": "A save at Jason's house, at Gone Fishing near the start of the story.",
       "description": "A save at Jason's house, shared by somewherehigh#3635. It's at Gone Fishing, near the start of the story, in one save slot and its autosave.\n\nAdd to my saves puts its slots in place of your slots with the same names, after Ignition backs up every save. Remove takes it out and puts your own saves back.",
-      "picture": "https://raw.githubusercontent.com/zro-zro-zro-zro/Ignition/main/art/thumbs/gone-fishing.jpg",
-      "page": "https://github.com/zro-zro-zro-zro/Ignition/tree/main/saves",
-      "download": "https://raw.githubusercontent.com/zro-zro-zro-zro/Ignition/main/saves/save-jasons-house.zip",
+      "picture": "https://raw.githubusercontent.com/femurfracture/Ignition/main/art/thumbs/gone-fishing.jpg",
+      "page": "https://github.com/femurfracture/Ignition/tree/main/saves",
+      "download": "https://raw.githubusercontent.com/femurfracture/Ignition/main/saves/save-jasons-house.zip",
       "ignition": "1.12.0",
       "steps": [
         {
@@ -485,12 +485,12 @@
       "category": "Save file",
       "summary": "A save at Unwanted Attention, with two more at Gone Fishing.",
       "description": "A save shared by somewherehigh#3635. Its newest slot is at Unwanted Attention, and two more are at Gone Fishing.\n\nAdd to my saves puts its slots in place of your slots with the same names, after Ignition backs up every save. Remove takes it out and puts your own saves back.",
-      "picture": "https://raw.githubusercontent.com/zro-zro-zro-zro/Ignition/main/art/thumbs/unwanted-attention.jpg",
+      "picture": "https://raw.githubusercontent.com/femurfracture/Ignition/main/art/thumbs/unwanted-attention.jpg",
       "gallery": [
-        "https://raw.githubusercontent.com/zro-zro-zro-zro/Ignition/main/art/thumbs/gone-fishing.jpg"
+        "https://raw.githubusercontent.com/femurfracture/Ignition/main/art/thumbs/gone-fishing.jpg"
       ],
-      "page": "https://github.com/zro-zro-zro-zro/Ignition/tree/main/saves",
-      "download": "https://raw.githubusercontent.com/zro-zro-zro-zro/Ignition/main/saves/save-mandy.zip",
+      "page": "https://github.com/femurfracture/Ignition/tree/main/saves",
+      "download": "https://raw.githubusercontent.com/femurfracture/Ignition/main/saves/save-mandy.zip",
       "ignition": "1.12.0",
       "steps": [
         {

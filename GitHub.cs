@@ -1,5 +1,5 @@
 // Finding updates on GitHub: new releases of larp (git.gtahub.st/gamingwithhomie69/larpcity) and of Ignition itself
-// (zro-zro-zro-zro/Ignition). Read from GitHub's public releases API, or gtahub's (a Gitea server) for the builds
+// (femurfracture/Ignition). Read from GitHub's public releases API, or gtahub's (a Gitea server) for the builds
 // there; no account or token is used.
 using System;
 using System.Collections.Generic;
@@ -123,7 +123,7 @@ namespace Ignition
             KnownLarp(repo)
                 ? L.F("Note: the larp Ignition installs ({0}) is a community version of larp made by its own authors. It isn't the original larp, and Ignition didn't make it.", KnownLarp(repo) ? repo : DefaultLarpRepo)
                 : null;
-        public const string IgnitionRepo = "zro-zro-zro-zro/Ignition";
+        public const string IgnitionRepo = "femurfracture/Ignition";
 
         public sealed class Asset { public string Name, Url; public long Size; }
         public sealed class Release

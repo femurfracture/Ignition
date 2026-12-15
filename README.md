@@ -153,4 +153,4 @@ installs or starts, which have their own licenses.
 [vise]: https://github.com/letilav0/VISE
 [reshade]: https://reshade.me
 [fluxer]: https://fluxer.gg/AIsq2bg7
-[releases]: https://github.com/zro-zro-zro-zro/Ignition/releases/latest
+[releases]: https://github.com/femurfracture/Ignition/releases/latest
