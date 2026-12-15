@@ -30,7 +30,7 @@ copy of the game.
 - **Controls.** Change your keys and mouse in the launcher. For dilih, the list shows dilih's own
   actions, sorted by situation (on foot, driving, aiming and more).
 - **Mods.** Browse and install mods in one click, like Kerosene, Protagonist Swap, Window Title,
-  Meritline, x3GPS, x3Vice, NVIDIA Streamline and CNF Ultrawide. They load through [VISE][vise], which Ignition installs and updates for you.
+  Meritline, SumoNoir Achievements, x3GPS, x3Vice, NVIDIA Streamline and CNF Ultrawide. They load through [VISE][vise], which Ignition installs and updates for you.
   One switch turns them all off. Some mods, like Modmee, also have a Testing version from their GitHub branch.
 - **ReShade.** Installed and set up in one click, with a few ready-made looks.
 - **Saves.** Back up, restore, export, import and rename saves, or bring them over from another

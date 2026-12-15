@@ -109,6 +109,31 @@
       "darner": false
     },
     {
+      "id": "sumonoir-achievements",
+      "name": "SumoNoir Achievements",
+      "author": "SumoNoir",
+      "category": "Interface",
+      "summary": "Achievement notifications, a progress list and the game's 100% checklist, in three themes.",
+      "description": "SumoNoir Achievements shows a notification with a sound when you earn one of the game's 54 achievements. Its list shows what you have, when you got it and how far along the rest are. The 100% tab has the game's own checklist with the count for every line, and your play time.\n\nPress F11 in the game to open the list (controller: LB + RB + d-pad down, or L1 + R1 + down on PlayStation). Tab switches tabs, Page Up and Page Down turn the pages, and Esc closes it. In the Settings tab you can pick one of three themes (its own, Xbox style or PlayStation style), the language (12 of them), where notifications appear, the sound and your own keys. Kerosene uses F11 for noclip, so change one of the two keys if you have both.\n\nUse this or Meritline, because only one achievements mod can read the game's progress at a time. Turn the other one off. Your progress and settings stay in the achievements folder inside larp's data folder when you update or uninstall the mod. It never changes your saves and makes no network requests of its own.\n\nIts author checked it in the game on larp 1.3.0 and VODKA. It's a plain DLL, so Ignition gives it a small bridge and VISE loads it like its other mods. Open source (MIT). Made by SumoNoir.",
+      "picture": "https://raw.githubusercontent.com/Sumo1433/SumoNoir-Achievements/main/docs/readme-hero.en.jpg",
+      "page": "https://github.com/Sumo1433/SumoNoir-Achievements",
+      "github": "Sumo1433/SumoNoir-Achievements",
+      "asset": "^Achievements[.]dll$",
+      "steps": [
+        {
+          "copy": "Achievements.dll",
+          "as": "SumoNoirAchievements.dll",
+          "to": "plugins/dlls"
+        },
+        {
+          "bundled": "dll-bridge.asi",
+          "to": "plugins"
+        }
+      ],
+      "ignition": "1.15.0",
+      "darner": false
+    },
+    {
       "id": "x3gps",
       "name": "x3GPS",
       "author": "Alexr03",
