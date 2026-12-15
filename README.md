@@ -132,7 +132,7 @@ powershell -ExecutionPolicy Bypass -File launcher\build.ps1
 - The mods in the mod browser, by their authors: each one links to its own repository.
 - The shared saves in the save browser, by somewherehigh#3635 (see [saves](saves/README.md)).
 - The save manager's mission names, progress and mission pictures, by [ZeroNuxi](https://github.com/ZeroNuxi).
-- Ignition is made by zro.
+- Ignition is made by femurfracture.
 
 ## Disclaimer
 

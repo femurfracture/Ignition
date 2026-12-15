@@ -14,9 +14,9 @@
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
     <AssemblyTitle>Ignition</AssemblyTitle>
     <Product>Ignition</Product>
-    <Authors>zro</Authors>
-    <Company>zro</Company>
-    <Copyright>Copyright (c) 2026 zro</Copyright>
+    <Authors>femurfracture</Authors>
+    <Company>femurfracture</Company>
+    <Copyright>Copyright (c) 2026 femurfracture</Copyright>
     <Version>1.15.1</Version>
     <DebugType>none</DebugType>
   </PropertyGroup>
