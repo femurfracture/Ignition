@@ -101,7 +101,9 @@ namespace Ignition
                 catch { return false; }
             }
             bool dlss = has(@"dlss\nvngx_dlss.dll"), vodka = has("vodka-launcher.exe");
-            bool dlssg = vodka ? StreamlineDlls.All(n => has(Path.Combine("streamline", n))) : has(@"dlss\nvngx_dlssg.dll");
+            // Aura has frame generation as a Streamline set too
+            bool streamline = vodka || !has(@"dlss\nvngx_dlssg.dll") && has(@"streamline\sl.interposer.dll");
+            bool dlssg = streamline ? StreamlineDlls.All(n => has(Path.Combine("streamline", n))) : has(@"dlss\nvngx_dlssg.dll");
             bool fsr = has(@"fsr\amd_fidelityfx_loader_dx12.dll"), ditto = has(@"dittosr\amd_fidelityfx_dx12.dll");
             bool rtx = card != null && card.Rtx, rtx40 = rtx && card.RtxSeries >= 40, rtx50 = rtx && card.RtxSeries >= 50;
             var f = new List<Feature>();
@@ -111,7 +113,7 @@ namespace Ignition
             add("DittoSR upscaling", ditto, ditto ? "yes" : "DittoSR's files aren't in bin\\dittosr");
             add("DLSS frame generation", rtx40 && dlssg,
                 !rtx40 ? "needs an NVIDIA RTX 40 or 50 card"
-                : !dlssg ? (vodka ? "missing Streamline files in bin\\streamline" : "nvngx_dlssg.dll isn't in bin\\dlss")
+                : !dlssg ? (streamline ? "missing Streamline files in bin\\streamline" : "nvngx_dlssg.dll isn't in bin\\dlss")
                 : vodka ? (rtx50 ? "yes, 2x to 4x" : "yes, 2x")
                 : rtx50 ? "yes, 2x to 6x" : "yes, 2x (3x to 6x with larp's MFG unlocker)");
             add("FSR frame generation", fsr, fsr ? "yes" : "FSR's files aren't in bin\\fsr");

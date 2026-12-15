@@ -60,6 +60,7 @@ namespace Ignition
             ("larp [sousa]", "SousaTrashBin/larp"),
             ("larp [larp-refined]", "notpyrodonkey/larp-refined"),
             ("larp [VODKA]", "skuza-oss/vodka"),
+            ("larp [Aura]", "nogueiraaaabb/aura"), // a package for each card: see AuraFlavour
         };
 
         static bool OnGtaHub(string repo) => repo.StartsWith(GtaHub + "/", StringComparison.OrdinalIgnoreCase);
@@ -334,6 +335,19 @@ namespace Ignition
             return best.Asset == null ? null : best;
         }
 
+        static readonly Regex AuraZip = new Regex(@"^AURA-(RX580-)?v\d+(?:\.\d+)+(-amd)?(?:-|\.zip$)", RegexOptions.IgnoreCase);
+
+        /// <summary>Which cards a zip of Aura's is for, null for any other zip. Aura publishes each version as three
+        /// releases: AURA-v1.1.0-NVIDIA-windows.zip (AURA-v1.0.3-windows-FULL.zip before), AURA-v1.1.0-AMD-windows.zip and
+        /// AURA-RX580-v1.1.0-windows.zip. The last is another program (victory-rx580), which its own script patches and
+        /// starts with its own switches, so it is never taken.</summary>
+        static string AuraFlavour(string zip)
+        {
+            if ((zip ?? "").StartsWith("AURA-my-setup", StringComparison.OrdinalIgnoreCase)) return "none"; // its author's own copy, "not a release"
+            var m = AuraZip.Match(zip ?? "");
+            return !m.Success ? null : m.Groups[1].Success ? "rx580" : m.Groups[2].Success ? "amd" : "nvidia";
+        }
+
         /// <summary>For a repository whose zips aren't named as larp's (a fork): the newest release with a zip, its
         /// version from the tag; a zip naming the flavour or FULL is preferred. The zip is checked for bin\larp.exe
         /// before anything is installed.</summary>
@@ -346,7 +360,8 @@ namespace Ignition
                     var zips = r.Assets.Where(a => a.Name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)
                                                    && a.Name.IndexOf("UPDATE", StringComparison.OrdinalIgnoreCase) < 0
                                                    && a.Name.IndexOf("source", StringComparison.OrdinalIgnoreCase) < 0
-                                                   && a.Name.IndexOf("linux", StringComparison.OrdinalIgnoreCase) < 0).ToList();
+                                                   && a.Name.IndexOf("linux", StringComparison.OrdinalIgnoreCase) < 0
+                                                   && (AuraFlavour(a.Name) ?? flavour).Equals(flavour, StringComparison.OrdinalIgnoreCase)).ToList();
                     if (zips.Count == 0) continue;
                     Version v = PackageUpdate.ParseVersion(r.Tag) ?? new Version(0, 0);
                     // the zip naming the release's version (LARP-no-rtx-v1.3.4-stable.zip, not a test zip beside it)

@@ -60,6 +60,9 @@ namespace Ignition
         string prefix;
         /// <summary>larp.exe's path under <see cref="prefix"/> ("bin/larp.exe", or "larp.exe" and other names).</summary>
         string exeRel = "bin/larp.exe";
+        /// <summary>The program and its DLLs are in engine\, with only the launch scripts in bin\ (Aura from 1.1.0): engine\
+        /// is put into bin\ with them.</summary>
+        bool engine;
 
         /// <summary>One file of the package: its path in it (with /) and how to read it.</summary>
         sealed class Entry { public string Rel; public long Size; public Func<Stream> Open; }
@@ -271,6 +274,13 @@ namespace Ignition
                 u.prefix = dir.Substring(0, dir.Length - 3); // "GimzzyLarpV4/" or ""
                 u.exeRel = "bin/" + FileName(exe.Rel);
             }
+            else if (dirName.Equals("engine", StringComparison.OrdinalIgnoreCase)
+                     && entries.Any(e => e.Rel.StartsWith(dir.Substring(0, dir.Length - 6) + "bin/launch", StringComparison.OrdinalIgnoreCase)))
+            {
+                u.engine = true;
+                u.prefix = dir.Substring(0, dir.Length - 6); // "AURA/"
+                u.exeRel = dirName + "/" + FileName(exe.Rel);
+            }
             else
             {
                 // larp.exe with its files around it and no bin\: that folder is the package's top, its files go into bin\
@@ -286,7 +296,7 @@ namespace Ignition
             string bin = u.Flat ? "" : "bin/";
             u.IsPatch = !folder && Path.GetFileNameWithoutExtension(source).EndsWith("-UPDATE", StringComparison.OrdinalIgnoreCase)
                         || entries.Any(e => FileName(e.Rel).Equals("INSTALL-UPDATE.txt", StringComparison.OrdinalIgnoreCase));
-            var script = At(bin + "launch.ps1");
+            var script = ForkLaunch.ScriptNames.Select(n => At(bin + n)).FirstOrDefault(e => e != null);
             if (script != null && script.Size < 4 << 20)
                 try { using (var r = new StreamReader(script.Open())) u.LaunchScript = r.ReadToEnd(); } catch { }
             u.HasExtraEnv = At(bin + "extra-env.txt") != null;
@@ -338,7 +348,9 @@ namespace Ignition
                 u.BuildLine = (name ?? "larp fork") + (version != null ? " v" + version : "") + ForkMark + Path.GetFileName(Path.GetFullPath(source).TrimEnd('\\'));
             }
             // larp's runtime libraries the package doesn't bring (DelusionFix leaves them to its configure.cmd)
-            u.Missing = Runtime.Where(r => !entries.Any(e => e.Rel.Equals(u.prefix + bin + r, StringComparison.OrdinalIgnoreCase))).ToList();
+            // (Aura leaves out d3d12SDKLayers.dll on purpose: Direct3D's debug layer, which playing never loads)
+            u.Missing = Runtime.Where(r => !(u.engine && r.EndsWith("SDKLayers.dll", StringComparison.OrdinalIgnoreCase))
+                                           && !entries.Any(e => e.Rel.Equals(u.prefix + (u.engine ? "engine/" : bin) + r, StringComparison.OrdinalIgnoreCase))).ToList();
             return u;
         }
 
@@ -602,6 +614,15 @@ namespace Ignition
             return Path.Combine(new[] { "bin" }.Concat(parts).ToArray());
         }
 
+        /// <summary>Where a file of a package with its program in engine\ goes: engine\ into bin\, the rest as larp's own. Left
+        /// out are the .cmd files that only work with an engine\ folder, and the ready-made save.</summary>
+        static string EngineTarget(string rel)
+        {
+            if (rel.StartsWith("engine/", StringComparison.OrdinalIgnoreCase)) return Target("bin/" + rel.Substring(7));
+            if (Regex.IsMatch(rel, @"^(aura\.cmd$|baixar-xess\.cmd$|save-pronto/)", RegexOptions.IgnoreCase)) return null;
+            return Target(rel);
+        }
+
         /// <summary>Why a folder can't be installed from, or null: Ignition's own folder, one holding it, or one
         /// inside the folders an update replaces would be moved away while it is read.</summary>
         public static string FolderProblem(string folder, string root)
@@ -647,7 +668,7 @@ namespace Ignition
                     rel = rel.Substring(prefix.Length);
                     if (rel.Length == 0) continue;
                     string t = rel.Equals(exeRel, StringComparison.OrdinalIgnoreCase) ? Path.Combine("bin", "larp.exe") // larp under another name too
-                             : Flat ? FlatTarget(rel) : Target(rel);
+                             : engine ? EngineTarget(rel) : Flat ? FlatTarget(rel) : Target(rel);
                     if (t == null) continue;
                     string dest = Path.Combine(stage, t);
                     if (!Path.GetFullPath(dest).StartsWith(stage + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) continue; // no ..\ tricks

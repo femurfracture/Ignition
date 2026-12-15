@@ -26,10 +26,25 @@ namespace Ignition
         /// <summary>The switches Ignition sets itself at every start (a fork's script setting them changes nothing).</summary>
         static readonly string[] IgnitionsOwn = { "LARP_DATA_DIR", "LARP_CACHE_DIR", "LARP_FRAME_RATE", "LARP_DLSS_PATH", "LARP_FSR_PATH", "LARP_SKIP_INTRO", "LARP_SKIP_BINK" };
 
+        /// <summary>What a fork's launch script is called in bin\: larp's name, or Aura's own.</summary>
+        internal static readonly string[] ScriptNames = { "launch.ps1", "launch-aura.ps1" };
+
         static string Script(Package pkg)
         {
-            try { string f = Path.Combine(pkg.Bin, "launch.ps1"); return File.Exists(f) ? File.ReadAllText(f) : ""; }
+            try
+            {
+                string f = ScriptNames.Select(n => Path.Combine(pkg.Bin, n)).FirstOrDefault(File.Exists);
+                return f != null ? File.ReadAllText(f) : "";
+            }
             catch { return ""; }
+        }
+
+        /// <summary>A path the script builds in engine\, where a fork has its program and DLLs (Aura), as it is here: the
+        /// install puts that folder into bin\.</summary>
+        static string InBin(Package pkg, string value)
+        {
+            string engine = Path.Combine(pkg.Root, "engine") + "\\";
+            return value.StartsWith(engine, StringComparison.OrdinalIgnoreCase) ? Path.Combine(pkg.Bin, value.Substring(engine.Length)) : value;
         }
 
         /// <summary>The exit codes on which the fork's script starts the game again (`$again = $p.ExitCode -eq 199` ...
@@ -85,7 +100,7 @@ namespace Ignition
                     string name = AsLarp(kv.Key);
                     if (!name.StartsWith("LARP_", StringComparison.Ordinal) || IgnitionsOwn.Contains(name)) continue; // Ignition's settings for these
                     if (psi.EnvironmentVariables.ContainsKey(name)) continue; // Ignition's own value stays
-                    put(name, kv.Value);
+                    put(name, InBin(pkg, kv.Value));
                 }
                 // MFG Unlocker's own overlay menu sits on Backspace (the game's Back): a script that sets MFG Unlocker up
                 // with RTX40MFG-UI.ini moves it to F24, which keyboards lack, and marks its first-start menu as shown
