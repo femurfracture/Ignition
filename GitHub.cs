@@ -18,6 +18,7 @@ namespace Ignition
         /// <summary>The Gitea server some builds of larp moved to from GitHub. A repository there is written with the host in
         /// front (git.gtahub.st/owner/name); one without a host is on GitHub.</summary>
         public const string GtaHub = "git.gtahub.st";
+        public const string BogdyRepo = GtaHub + "/ByBogdy/victory-bogdy";
 
         /// <summary>LarpCity's larp (its CNF build): its releases are named as larp's (larp-v1.2.4-windows-FULL.zip).</summary>
         public const string LarpCityRepo = GtaHub + "/gamingwithhomie69/larpcity";
@@ -61,6 +62,7 @@ namespace Ignition
             ("larp [larp-refined]", "notpyrodonkey/larp-refined"),
             ("larp [VODKA]", "skuza-oss/vodka"),
             ("larp [Aura]", "nogueiraaaabb/aura"), // a package for each card: see AuraFlavour
+            ("larp [victory-bogdy]", BogdyRepo), // its own switches: see Bogdy.cs
         };
 
         static bool OnGtaHub(string repo) => repo.StartsWith(GtaHub + "/", StringComparison.OrdinalIgnoreCase);
@@ -126,7 +128,11 @@ namespace Ignition
                 : null;
         public const string IgnitionRepo = "femurfracture/Ignition";
 
-        public sealed class Asset { public string Name, Url; public long Size; }
+        public sealed class Asset
+        {
+            public string Name, Url; public long Size;
+            public List<Asset> Parts; // a zip published in pieces (name.zip.001, .002, ...), in order; null for a whole file
+        }
         public sealed class Release
         {
             public string Tag, Name, Page, Body;
@@ -242,9 +248,24 @@ namespace Ignition
                             Url = a.TryGetValue("browser_download_url", out var au) ? au as string ?? "" : "",
                             Size = a.TryGetValue("size", out var sz) ? Convert.ToInt64(sz) : 0,
                         });
+                JoinParts(r.Assets);
                 list.Add(r);
             }
             return list.OrderByDescending(r => r.Published).ToList();
+        }
+
+        /// <summary>Puts one zip in place of the pieces it is published in (victory-bogdy's name.zip.001 to .004: gtahub
+        /// limits a file's size). A zip with a piece missing is left out.</summary>
+        static void JoinParts(List<Asset> assets)
+        {
+            var pieces = assets.Select(a => (Asset: a, Match: Regex.Match(a.Name, @"^(.+\.zip)\.(\d{3})$", RegexOptions.IgnoreCase))).Where(x => x.Match.Success).ToList();
+            foreach (var zip in pieces.GroupBy(x => x.Match.Groups[1].Value, StringComparer.OrdinalIgnoreCase))
+            {
+                var parts = zip.OrderBy(x => x.Match.Groups[2].Value, StringComparer.Ordinal).ToList();
+                if (parts.Where((x, i) => int.Parse(x.Match.Groups[2].Value) != i + 1).Any()) continue;
+                if (assets.Any(a => a.Name.Equals(zip.Key, StringComparison.OrdinalIgnoreCase))) continue; // the whole zip is there too
+                assets.Add(new Asset { Name = zip.Key, Size = parts.Sum(x => x.Asset.Size), Parts = parts.Select(x => x.Asset).ToList() });
+            }
         }
 
         /// <summary>Which larp build suits this PC's graphics card: "amd" when it has an AMD Radeon and no NVIDIA card,
@@ -357,6 +378,7 @@ namespace Ignition
                 foreach (var r in releases)
                 {
                     if (r.Prerelease && !allowPre) continue;
+                    if (r.Tag.StartsWith("launcher-", StringComparison.OrdinalIgnoreCase)) continue; // victory-bogdy's own launcher, with its DLSS and PowerShell zips
                     var zips = r.Assets.Where(a => a.Name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)
                                                    && a.Name.IndexOf("UPDATE", StringComparison.OrdinalIgnoreCase) < 0
                                                    && a.Name.IndexOf("source", StringComparison.OrdinalIgnoreCase) < 0
@@ -449,6 +471,7 @@ namespace Ignition
         {
             string dest = Path.Combine(DownloadDir, Path.GetFileName(a.Name));
             if (File.Exists(dest) && a.Size > 0 && new FileInfo(dest).Length == a.Size) { progress?.Invoke(1); return dest; } // got it before
+            if (a.Parts != null) return DownloadParts(a, dest, progress, cancel);
             string part = dest + ".part";
             long total = a.Size, got = 0;
             using (var f = File.Create(part))
@@ -499,6 +522,27 @@ namespace Ignition
             if (a.Size > 0 && got != a.Size) throw new IOException("The download has the wrong size (" + got + " of " + a.Size + " bytes).");
             if (File.Exists(dest)) File.Delete(dest);
             File.Move(part, dest);
+            return dest;
+        }
+
+        /// <summary>Downloads the pieces of a zip one after another and joins them in order.</summary>
+        static string DownloadParts(Asset a, string dest, Action<double> progress, CancellationToken cancel)
+        {
+            string joined = dest + ".part";
+            long done = 0;
+            using (var to = File.Create(joined))
+                foreach (var piece in a.Parts)
+                {
+                    long before = done;
+                    string file = Download(piece, p => progress?.Invoke(a.Size > 0 ? Math.Min(1, (before + p * piece.Size) / a.Size) : 0), cancel);
+                    using (var from = File.OpenRead(file)) from.CopyTo(to);
+                    File.Delete(file);
+                    done += piece.Size;
+                }
+            long got = new FileInfo(joined).Length;
+            if (a.Size > 0 && got != a.Size) throw new IOException("The download has the wrong size (" + got + " of " + a.Size + " bytes).");
+            if (File.Exists(dest)) File.Delete(dest);
+            File.Move(joined, dest);
             return dest;
         }
 

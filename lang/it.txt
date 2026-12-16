@@ -4189,6 +4189,9 @@ Allunga
 Keep shape fits the picture with black bars where the shapes differ. Stretch fills the whole screen and can distort the picture.
 Mantieni forma adatta l'immagine con bande nere dove le forme sono diverse. Allunga riempie tutto lo schermo e può deformare l'immagine.
 
+Ignition installed larp but couldn't download NVIDIA's DLSS files. Install this build again to get them.
+Ignition ha installato larp ma non è riuscito a scaricare i file DLSS di NVIDIA. Installa di nuovo questa build per ottenerli.
+
 Ignition couldn't keep the old build:
 Ignition non è riuscito a tenere la build precedente:
 

@@ -348,8 +348,9 @@ namespace Ignition
                 u.BuildLine = (name ?? "larp fork") + (version != null ? " v" + version : "") + ForkMark + Path.GetFileName(Path.GetFullPath(source).TrimEnd('\\'));
             }
             // larp's runtime libraries the package doesn't bring (DelusionFix leaves them to its configure.cmd)
-            // (Aura leaves out d3d12SDKLayers.dll on purpose: Direct3D's debug layer, which playing never loads)
-            u.Missing = Runtime.Where(r => !(u.engine && r.EndsWith("SDKLayers.dll", StringComparison.OrdinalIgnoreCase))
+            // (Aura and victory-bogdy leave out d3d12SDKLayers.dll on purpose: Direct3D's debug layer, which playing never loads)
+            bool noDebugLayer = u.engine || FileName(exe.Rel).Equals(Bogdy.Exe, StringComparison.OrdinalIgnoreCase);
+            u.Missing = Runtime.Where(r => !(noDebugLayer && r.EndsWith("SDKLayers.dll", StringComparison.OrdinalIgnoreCase))
                                            && !entries.Any(e => e.Rel.Equals(u.prefix + (u.engine ? "engine/" : bin) + r, StringComparison.OrdinalIgnoreCase))).ToList();
             return u;
         }
@@ -420,6 +421,7 @@ namespace Ignition
         {
             string t = Regex.Replace(text ?? "", @"\s*\(\d+\)$", "").Trim();          // a second download's " (1)"
             t = Regex.Replace(t, @"[\s._-]+(?=[0-9a-f]*[a-f])(?=[0-9a-f]*\d)[0-9a-f]{7,40}$", "");          // a commit's ("-7c3d00a2f")
+            t = Regex.Replace(t, @"[\s._-]+x86-64(?:-v\d)?$", "", RegexOptions.IgnoreCase); // the processor it is built for (victory-bogdy)
             t = Regex.Replace(t, @"(?:[\s._-]*(?:FULL|windows|win64|x64|nvidia|amd))+$", "", RegexOptions.IgnoreCase).Trim();
             var m = Regex.Match(t, @"^(.*?)[\s._-]*[vV]?(\d+(?:\.\d+){0,3})$");
             string name = m.Success ? m.Groups[1].Value : t, version = m.Success ? m.Groups[2].Value : null;
@@ -637,7 +639,7 @@ namespace Ignition
         }
 
         /// <summary>The outcome: whether the launcher itself was replaced (it takes effect at the next start).</summary>
-        public sealed class Result { public bool LauncherReplaced; public int Files; }
+        public sealed class Result { public bool LauncherReplaced; public int Files; public string DlssError; }
 
         /// <summary>Updates the package's folder from the zip. Runs off the UI thread; <paramref name="say"/> gets
         /// short progress lines.</summary>
@@ -720,6 +722,10 @@ namespace Ignition
                 ReShade.CarryOver(pkg.Bin, newBin);
                 CarryOverGraphics(pkg.Bin, newBin);
             }
+            string dlssError = null;
+            if (!IsPatch && Bogdy.IsIn(Path.Combine(stage, "bin")) && Hardware.Cards().Any(c => c.Rtx))
+                try { Bogdy.AddDlss(Path.Combine(stage, "bin"), say); }
+                catch (Exception ex) { dlssError = ex.Message; } // it plays without them
 
             // 2. move the old files aside and the new ones in; on any failure, put everything back
             say(L.T("Replacing files…"));
@@ -815,7 +821,7 @@ namespace Ignition
             try { Microsoft.VisualBasic.FileIO.FileSystem.DeleteFile(ZipPath, Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs,
                                                                    Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin); }
             catch { }
-            return new Result { LauncherReplaced = launcherReplaced, Files = targets.Count };
+            return new Result { LauncherReplaced = launcherReplaced, Files = targets.Count, DlssError = dlssError };
         }
 
         static bool parts1(string rel) => rel.IndexOf('/') < 0; // a .cmd from the package's top (it points at bin\)

@@ -472,6 +472,7 @@ namespace Ignition
                 try { installed?.Invoke(); } catch { }
                 Installed = true;
                 status.Text = L.T("Installed.");
+                if (t.Result.DlssError != null) Dialog.Show(this, "DLSS", L.T("Ignition installed larp but couldn't download NVIDIA's DLSS files. Install this build again to get them.") + "\n\n" + t.Result.DlssError);
                 CloseNow();
             })));
         }

@@ -4189,6 +4189,9 @@ Stretch
 Keep shape fits the picture with black bars where the shapes differ. Stretch fills the whole screen and can distort the picture.
 Garder la forme ajuste l'image avec des bandes noires là où les formes diffèrent. Étirer remplit tout l'écran et peut déformer l'image.
 
+Ignition installed larp but couldn't download NVIDIA's DLSS files. Install this build again to get them.
+Ignition a installé larp mais n'a pas pu télécharger les fichiers DLSS de NVIDIA. Réinstalle cette build pour les obtenir.
+
 Ignition couldn't keep the old build:
 Ignition n'a pas pu garder l'ancienne build :
 

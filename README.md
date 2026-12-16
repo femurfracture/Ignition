@@ -22,7 +22,7 @@ copy of the game.
 
 ## What it does
 
-- **Installs and updates larp.** Pick one of 19 builds (CNF, LarpCity, DelusionFix, dilih, Gimzzy and more), use a zip you
+- **Installs and updates larp.** Pick one of 20 builds (CNF, LarpCity, DelusionFix, dilih, Gimzzy and more), use a zip you
   already have, or point it at any larp fork. Darner works too.
 - **Settings in one place.** Resolution, upscaler, frame generation, frame rate, controls, sound
   output and which graphics card to use, with a line on what each one does. Tabs jump to each

@@ -408,7 +408,7 @@ namespace Ignition
         {
             string file = GameSettingsFile();
             var now = ReadSectioned(file);
-            var resolutions = VodkaGraphics() ? LarpSettings.VodkaResolutions : Opt("resolution").Values;
+            var resolutions = Bogdy.Is(pkg) ? Bogdy.Resolutions : VodkaGraphics() ? LarpSettings.VodkaResolutions : Opt("resolution").Values;
             var segs = new Dictionary<string, (IChoice Seg, string[] Values)>();
             // what this PC can't run is marked on the upscaler and frame generator cards
             var card = LarpCard();

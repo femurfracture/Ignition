@@ -2266,11 +2266,14 @@ namespace Ignition
             else
             {
                 // The same command line as bin\launch.ps1.
+                bool bogdy = Bogdy.Is(pkg);
+                if (bogdy && budget == "default") budget = Bogdy.StreamBudget(LarpCard()) ?? budget;
                 var args = new List<string> { "run", Quote(title), "--execute" };
                 if (seriesS) args.AddRange(new[] { "--console", "series-s" });
                 if (budget != "default") args.AddRange(new[] { "--stream-budget", budget });
                 args.Add("--");
                 if (!introBox.Checked) args.Add("-skipToIIS");
+                if (bogdy && preload) args = new List<string> { "prepare" }; // its own command for it, in place of LARP_PRELOAD
 
                 // larp.exe carries the game's name and logo, for Task Manager and the taskbar
                 if (!ExeIdentity.Has(pkg.LarpExe))
@@ -2308,6 +2311,12 @@ namespace Ignition
                 // a fork that reads larp's switches under its own name (Jaxe, Thanos, yotikz) gets them all that way too
                 try { if (ForkLaunch.Mirror(pkg, psi) is string bridge) Log(bridge); }
                 catch (Exception ex) { Log("the build's own switch names: " + ex.Message); }
+                try
+                {
+                    if (bogdy) Log(Bogdy.Apply(pkg, psi, gameDirBox.Text, ReadSectioned(GameSettingsFile()), LarpCard(),
+                        (int)Math.Round(new Microsoft.VisualBasic.Devices.ComputerInfo().TotalPhysicalMemory / 1073741824.0)));
+                }
+                catch (Exception ex) { Log("victory-bogdy's switches: " + ex.Message); }
             }
             preloading = preload;
 
@@ -2996,6 +3005,7 @@ namespace Ignition
                 if (buildNote != null && !darner) buildNote.Text = BuildText(info);
                 try { LoadSettings(); } catch { }
                 SetStatus(L.F("Updated larp to {0}.", PackageUpdate.Describe(info) ?? L.T("the zip's build")), Theme.Good);
+                if (r.DlssError != null) Dialog.Show(this, "DLSS", L.T("Ignition installed larp but couldn't download NVIDIA's DLSS files. Install this build again to get them.") + "\n\n" + r.DlssError);
                 // larp got for a switch to it: saved before anything starts Ignition again, asked about after
                 bool switched = LayerInstallEnded(true, ask: false);
                 if (r.LauncherReplaced)
