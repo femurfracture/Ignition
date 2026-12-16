@@ -20,6 +20,9 @@ namespace Ignition
         [STAThread]
         static void Main()
         {
+            // Windows lets a .NET app open two connections to a site at a time: with two downloads from GitHub running, a
+            // third waited for its turn until it timed out. Set before anything connects, as a site keeps the limit it starts with
+            System.Net.ServicePointManager.DefaultConnectionLimit = 16;
             StartJitProfile();
             WarmUpFonts();
             // a crash of the launcher itself is written to logs\launcher-crash.log (next to bin\), for a bug report

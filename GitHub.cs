@@ -486,6 +486,7 @@ namespace Ignition
                     {
                         var req = Request(a.Url);
                         req.Accept = "application/octet-stream";
+                        req.Timeout = 30000; // a slow connection gets longer to answer than the quick checks do
                         req.AutomaticDecompression = DecompressionMethods.None; // the file's own bytes, so a range fits them
                         if (got > 0) req.AddRange(got);
                         using (var resp = (HttpWebResponse)req.GetResponse())
