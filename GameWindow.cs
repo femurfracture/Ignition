@@ -3,8 +3,9 @@
 // this gives the window the game's name (keeping what follows the codename: larp adds its frame rate to the title
 // it first read, and keeps doing so) and the game's symbol logo as its icon. larp.exe itself carries the game's name and
 // icon (ExeIdentity.cs), which the taskbar and Task Manager read; Darner's exe doesn't, so its window is also given a
-// taskbar identity of its own. larp also writes its frame rate after the title each second; unless Settings > Launcher
-// keeps it, that part goes again as soon as it's there (KeepTitleClean).
+// taskbar identity of its own. So is victory-bogdy's, whose taskbar button kept the name larp.exe. larp also writes its
+// frame rate after the title each second; unless Settings > Launcher keeps it, that part goes again as soon as it's
+// there (KeepTitleClean).
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -21,6 +22,8 @@ namespace Ignition
         public const string Codename = "Americas";
         public const string Name = "Grand Theft Auto VI";
         const string AppId = "CNF.Ignition.GrandTheftAutoVI";
+        /// <summary>What the game's window is named before it gets the game's name: the codename, or victory-bogdy's own title.</summary>
+        static readonly Regex Unnamed = new Regex("^(?:" + Codename + "|GRAND THEFT AUTO (?:6|VI) - BY BOGDY)");
 
         /// <summary>Watches the windows of <paramref name="game"/> and of the processes it starts, on a thread of its own,
         /// until it ends. <paramref name="log"/> is called once, off the UI thread, when a window was renamed.</summary>
@@ -57,10 +60,11 @@ namespace Ignition
                     foreach (var hwnd in Windows(pids))
                     {
                         string title = Text(hwnd);
-                        // only the game's own window: titled with its codename (larp's console and Darner's shader
+                        // only the game's own window, by its title (larp's console and Darner's shader
                         // window are left as they are)
-                        if (!title.StartsWith(Codename, StringComparison.Ordinal)) continue;
-                        string named = Name + title.Substring(Codename.Length);
+                        var own = Unnamed.Match(title);
+                        if (!own.Success) continue;
+                        string named = Name + title.Substring(own.Length);
                         SendMessageTimeout(hwnd, WM_SETTEXT, IntPtr.Zero, named, SMTO_ABORTIFHUNG, 250, out _);
                         // a mod (or the game) giving the window an icon of its own later: the logo goes back on
                         if (!dressed.Add(hwnd))
@@ -75,7 +79,7 @@ namespace Ignition
                         {
                             if (big != null) SendMessageTimeout(hwnd, WM_SETICON, (IntPtr)1, big.Handle, SMTO_ABORTIFHUNG, 250, out _);
                             if (small != null) SendMessageTimeout(hwnd, WM_SETICON, IntPtr.Zero, small.Handle, SMTO_ABORTIFHUNG, 250, out _);
-                            if (taskbarIdentity)
+                            if (taskbarIdentity && GetProp(hwnd, "window-title.taskbar") != (IntPtr)1) // the Window Title mod gave it one already
                             {
                                 // no relaunch icon: the taskbar then shows the window's own (an .ico path there came out blank)
                                 Native.SetTaskbarIdentity(hwnd, Name, null, launcherExe, AppId, Tools.PlayArg);
@@ -222,6 +226,7 @@ namespace Ignition
         [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr hwnd);
         [DllImport("user32.dll")] static extern bool ShowWindowAsync(IntPtr hwnd, int cmd);
         [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr GetProp(IntPtr hwnd, string name);
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int InternalGetWindowText(IntPtr hwnd, StringBuilder text, int max);
         [DllImport("user32.dll", CharSet = CharSet.Unicode)]
         static extern IntPtr SendMessageTimeout(IntPtr hwnd, int msg, IntPtr w, string l, uint flags, uint timeout, out IntPtr result);

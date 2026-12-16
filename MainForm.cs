@@ -2663,7 +2663,7 @@ namespace Ignition
         /// <summary>The game's window named Grand Theft Auto VI, with the game's logo, in place of "Americas".</summary>
         void WatchGameWindow(Process p)
         {
-            GameWindow.Watch(p, Package.Asset(pkg.Root, "logos", "symbol_logo.png"), Application.ExecutablePath, taskbarIdentity: darner,
+            GameWindow.Watch(p, Package.Asset(pkg.Root, "logos", "symbol_logo.png"), Application.ExecutablePath, taskbarIdentity: darner || Bogdy.Is(pkg),
                 line => { try { BeginInvoke((Action)(() => Log(line))); } catch { } });
             GameWindow.ShowTitleStats = Package.ReadIni(pkg.LauncherIni).TryGetValue("title_stats", out string ts) && ts == "1";
             GameWindow.KeepTitleClean(p);
