@@ -212,6 +212,15 @@
           "copy": "menyooStuff/menyooConfig.ini",
           "strip": 1,
           "to": "mods/menyooStuff",
+          "skip": ".none",
+          "keep": true
+        },
+        {
+          "copy": "menyooStuff/menyooConfig.example.ini",
+          "strip": 1,
+          "as": "menyooConfig.ini",
+          "to": "mods/menyooStuff",
+          "skip": ".none",
           "keep": true
         }
       ],
