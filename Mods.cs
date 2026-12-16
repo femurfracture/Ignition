@@ -526,34 +526,102 @@ namespace Ignition
             return (new Regex(rx, RegexOptions.IgnoreCase), baseDir.Length == 0 ? "" : baseDir + "/");
         }
 
-        /// <summary>Downloads the mod and follows its steps. A mod already installed is taken out first.</summary>
+        /// <summary>Downloads the mod and follows its steps. A mod already installed is taken out first, and comes back as
+        /// it was when the new one can't be installed.</summary>
         public void Install(ModInfo mod, Action<string> status, CancellationToken cancel)
         {
             if (string.IsNullOrWhiteSpace(mod.Download)) throw new InvalidOperationException(L.T("This mod has no download right now. Try again later."));
             if (PutsInBin(mod, "dxgi.dll") && ReShade.Installed(pkg)) throw new InvalidOperationException(DxgiClash(mod.Name));
-            // what the player set in a file the mod keeps (its settings.ini) goes into the new copy
-            keptNow = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
-            foreach (string k in KeptFiles(mod)) try { if (File.Exists(k)) keptNow[k] = File.ReadAllBytes(k); } catch { }
-            // an update keeps the mod's place in the load order, and stays off when it was off
-            var before = ReadRecords();
-            bool wasOff = before.TryGetValue(mod.Id, out var old) && old.Off, wasPaused = old != null && old.Paused;
-            int order = old != null ? old.Order : before.Values.Select(r => r.Order).DefaultIfEmpty(0).Max() + 1;
-            if (old != null) Uninstall(mod.Id, false);
+            // the download comes first: when it fails or is cancelled, nothing has changed
             status(L.T("Downloading…"));
             string url = mod.Download;
             string name = Path.GetFileName(new Uri(url).AbsolutePath);
             if (string.IsNullOrEmpty(name)) name = "download";
             string file = GitHub.Download(new GitHub.Asset { Name = mod.Id + "-" + name, Url = url }, p => status(L.F("Downloading… {0}%", (int)(p * 100))), cancel);
             status(L.T("Installing…"));
-            try { InstallFrom(mod, file, name, order, cancel); }
-            finally { keptNow = null; }
-            try { File.Delete(file); } catch { }
-            ApplyOrder();
-            if (wasOff)
+            // an update keeps the mod's place in the load order, and stays off when it was off
+            var before = ReadRecords();
+            bool wasOff = before.TryGetValue(mod.Id, out var old) && old.Off, wasPaused = old != null && old.Paused;
+            int order = old != null ? old.Order : before.Values.Select(r => r.Order).DefaultIfEmpty(0).Max() + 1;
+            Aside aside = null;
+            try
             {
-                SetEnabled(mod.Id, false);
-                if (wasPaused) { var after = ReadRecords(); after[mod.Id].Paused = true; WriteRecords(after); }
+                if (wasOff) { SetEnabled(mod.Id, true); old = ReadRecords()[mod.Id]; } // its files back in place, to be read below
+                // what the player set in a file the mod keeps (its settings.ini) goes into the new copy
+                keptNow = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
+                foreach (string k in KeptFiles(mod)) try { if (File.Exists(k)) keptNow[k] = File.ReadAllBytes(k); } catch { }
+                if (old != null)
+                {
+                    aside = SetAside(mod.Id, old);
+                    Uninstall(mod.Id, false);
+                }
+                InstallFrom(mod, file, name, order, cancel);
             }
+            catch
+            {
+                if (aside != null) PutBack(mod.Id, old, aside);
+                throw;
+            }
+            finally
+            {
+                keptNow = null;
+                try { File.Delete(file); } catch { }
+                try { if (Directory.Exists(AsideFolder(mod.Id))) Directory.Delete(AsideFolder(mod.Id), true); } catch { }
+                ApplyOrder();
+                if (wasOff)
+                {
+                    SetEnabled(mod.Id, false);
+                    if (wasPaused) { var after = ReadRecords(); after[mod.Id].Paused = true; WriteRecords(after); }
+                }
+            }
+        }
+
+        /// <summary>An installed mod during its update: copies of its files and of the files it replaced (by their place in
+        /// its record, null when there is none), and the ini values it changed as they are now.</summary>
+        class Aside { public string[] Files, Backups, Ini; }
+
+        string AsideFolder(string id) => Path.Combine(BackupRoot, id + ".old");
+
+        Aside SetAside(string id, Record rec)
+        {
+            string folder = AsideFolder(id);
+            if (Directory.Exists(folder)) Directory.Delete(folder, true); // left by an update that was cut off
+            Directory.CreateDirectory(folder);
+            string Copy(string from, string to)
+            {
+                if (from == null || !File.Exists(from)) return null;
+                File.Copy(from, to);
+                return to;
+            }
+            return new Aside
+            {
+                Files = rec.Files.Select((f, i) => Copy(f[0], Path.Combine(folder, i + ".file"))).ToArray(),
+                Backups = rec.Files.Select((f, i) => Copy(f.Length > 1 ? f[1] : null, Path.Combine(folder, i + ".backup"))).ToArray(),
+                Ini = rec.Ini.Select(x => IniGet(x[0], x[1], x[2])).ToArray(),
+            };
+        }
+
+        void PutBack(string id, Record rec, Aside aside)
+        {
+            void Copy(string from, string to)
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(to));
+                File.Copy(from, to, true);
+            }
+            for (int i = 0; i < rec.Files.Count; i++)
+            {
+                string at = rec.Files[i][0];
+                try { if (aside.Backups[i] != null) Copy(aside.Backups[i], rec.Files[i][1]); } catch { }
+                try { if (aside.Files[i] != null) Copy(aside.Files[i], at); else if (File.Exists(at)) File.Delete(at); } catch { } // in use: it never left
+            }
+            for (int i = 0; i < rec.Ini.Count; i++)
+            {
+                var x = rec.Ini[i];
+                try { if (aside.Ini[i] == null) IniRemove(x[0], x[1], x[2]); else IniSet(x[0], x[1], x[2], aside.Ini[i]); } catch { }
+            }
+            var records = ReadRecords();
+            records[id] = rec;
+            WriteRecords(records);
         }
 
         /// <summary>Follows the mod's steps with its downloaded file (a zip, or the one file named <paramref name="name"/>).</summary>
