@@ -2266,7 +2266,7 @@ namespace Ignition
             else
             {
                 // The same command line as bin\launch.ps1.
-                bool bogdy = Bogdy.Is(pkg);
+                bool bogdy = Bogdy.Is(pkg), kelvaroq = Kelvaroq.Is(pkg);
                 if (bogdy && budget == "default") budget = Bogdy.StreamBudget(LarpCard()) ?? budget;
                 var args = new List<string> { "run", Quote(title), "--execute" };
                 if (seriesS) args.AddRange(new[] { "--console", "series-s" });
@@ -2274,6 +2274,7 @@ namespace Ignition
                 args.Add("--");
                 if (!introBox.Checked) args.Add("-skipToIIS");
                 if (bogdy && preload) args = new List<string> { "prepare" }; // its own command for it, in place of LARP_PRELOAD
+                if (kelvaroq && preload) args = Kelvaroq.PreloadArgs(seriesS);
 
                 // larp.exe carries the game's name and logo, for Task Manager and the taskbar
                 if (!ExeIdentity.Has(pkg.LarpExe))
@@ -2317,6 +2318,12 @@ namespace Ignition
                         (int)Math.Round(new Microsoft.VisualBasic.Devices.ComputerInfo().TotalPhysicalMemory / 1073741824.0)));
                 }
                 catch (Exception ex) { Log("victory-bogdy's switches: " + ex.Message); }
+                if (kelvaroq)
+                {
+                    SyncKelvaroq();
+                    try { Log(Kelvaroq.Apply(pkg, psi, gameDirBox.Text, LarpCard())); }
+                    catch (Exception ex) { Log("Kelvaroq's switches: " + ex.Message); }
+                }
             }
             preloading = preload;
 
@@ -2588,7 +2595,7 @@ namespace Ignition
                 AddPlayTime();
                 SetRunning(false);
                 UpdatePlaytime();
-                Log("restarting the game (exit 199: the game asked for it)");
+                Log("restarting the game (exit " + code + ": the game asked for it)");
                 SetStatus(L.T("The game asked to be started again. Starting it…"), Theme.Good);
                 var wait = new Timer { Interval = 2000 };
                 wait.Tick += (s, e) => { wait.Dispose(); if (!IsDisposed && game == null) Launch(); };
@@ -2663,7 +2670,7 @@ namespace Ignition
         /// <summary>The game's window named Grand Theft Auto VI, with the game's logo, in place of "Americas".</summary>
         void WatchGameWindow(Process p)
         {
-            GameWindow.Watch(p, Package.Asset(pkg.Root, "logos", "symbol_logo.png"), Application.ExecutablePath, taskbarIdentity: darner || Bogdy.Is(pkg),
+            GameWindow.Watch(p, Package.Asset(pkg.Root, "logos", "symbol_logo.png"), Application.ExecutablePath, taskbarIdentity: darner || Bogdy.Is(pkg) || Kelvaroq.Is(pkg),
                 line => { try { BeginInvoke((Action)(() => Log(line))); } catch { } });
             GameWindow.ShowTitleStats = Package.ReadIni(pkg.LauncherIni).TryGetValue("title_stats", out string ts) && ts == "1";
             GameWindow.KeepTitleClean(p);

@@ -22,8 +22,9 @@ namespace Ignition
         public const string Codename = "Americas";
         public const string Name = "Grand Theft Auto VI";
         const string AppId = "CNF.Ignition.GrandTheftAutoVI";
-        /// <summary>What the game's window is named before it gets the game's name: the codename, or victory-bogdy's own title.</summary>
-        static readonly Regex Unnamed = new Regex("^(?:" + Codename + "|GRAND THEFT AUTO (?:6|VI) - BY BOGDY)");
+        /// <summary>What the game's window is named before it gets the game's name: the codename, victory-bogdy's own title, or Kelvaroq's
+        /// ("Kelvaroq - " and the name in the game's package).</summary>
+        static readonly Regex Unnamed = new Regex("^(?:" + Codename + "|GRAND THEFT AUTO (?:6|VI) - BY BOGDY|Kelvaroq - .*?(?= \\| |$))");
 
         /// <summary>Watches the windows of <paramref name="game"/> and of the processes it starts, on a thread of its own,
         /// until it ends. <paramref name="log"/> is called once, off the UI thread, when a window was renamed.</summary>

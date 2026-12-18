@@ -423,6 +423,7 @@ namespace Ignition
             t = Regex.Replace(t, @"[\s._-]+(?=[0-9a-f]*[a-f])(?=[0-9a-f]*\d)[0-9a-f]{7,40}$", "");          // a commit's ("-7c3d00a2f")
             t = Regex.Replace(t, @"[\s._-]+x86-64(?:-v\d)?$", "", RegexOptions.IgnoreCase); // the processor it is built for (victory-bogdy)
             t = Regex.Replace(t, @"(?:[\s._-]*(?:FULL|windows|win64|x64|nvidia|amd))+$", "", RegexOptions.IgnoreCase).Trim();
+            t = Regex.Replace(t, @"(\d+\.\d+\.\d+)-[a-z]+\.(\d+)$", "$1.$2", RegexOptions.IgnoreCase); // "0.3.1-test.46" (Kelvaroq), as ParseVersion reads its tag
             var m = Regex.Match(t, @"^(.*?)[\s._-]*[vV]?(\d+(?:\.\d+){0,3})$");
             string name = m.Success ? m.Groups[1].Value : t, version = m.Success ? m.Groups[2].Value : null;
             name = name.Trim(' ', '-', '_', '.');

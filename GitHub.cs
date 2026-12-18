@@ -63,6 +63,7 @@ namespace Ignition
             ("larp [VODKA]", "skuza-oss/vodka"),
             ("larp [Aura]", "nogueiraaaabb/aura"), // a package for each card: see AuraFlavour
             ("larp [victory-bogdy]", BogdyRepo), // its own switches: see Bogdy.cs
+            ("larp [Kelvaroq]", "fablinoo/kelvaroq"), // the same: see Kelvaroq.cs
         };
 
         static bool OnGtaHub(string repo) => repo.StartsWith(GtaHub + "/", StringComparison.OrdinalIgnoreCase);

@@ -61,7 +61,8 @@ namespace Ignition
         }
 
         /// <summary>Whether the fork's launch script starts the game again when it ends with this code.</summary>
-        public static bool Restarts(Package pkg, int code) => code != 0 && RestartCodes(Script(pkg)).Contains(code);
+        public static bool Restarts(Package pkg, int code) =>
+            code != 0 && (code == Kelvaroq.RestartCode && Kelvaroq.Is(pkg) || RestartCodes(Script(pkg)).Contains(code));
 
         /// <summary>The LARP_ switches a launch script can set that Ignition doesn't set itself, for the summary of
         /// what was found in a fork (whether each is set depends on options.ini at each start).</summary>

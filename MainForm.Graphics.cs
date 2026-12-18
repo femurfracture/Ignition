@@ -26,7 +26,7 @@ namespace Ignition
             ["full"] = "Full", ["1 level down"] = "1 level down", ["2 levels down"] = "2 levels down",
             ["low"] = "Low", ["medium"] = "Medium", ["high"] = "High", ["ultra"] = "Ultra",
             ["native"] = "Native", ["ultra quality"] = "Ultra quality", ["centered"] = "Centered", ["screen edges"] = "Screen edges",
-            ["dittosr"] = "DittoSR", ["mvfg"] = "MVFG", ["ditto"] = "DittoSR",
+            ["dlaa"] = "DLAA", ["dittosr"] = "DittoSR", ["mvfg"] = "MVFG", ["ditto"] = "DittoSR",
         };
 
         readonly List<Control> gameOptionRows = new List<Control>();
@@ -61,7 +61,7 @@ namespace Ignition
             return LarpSettings.VodkaResolutions.FirstOrDefault(r => r.Equals(value, StringComparison.OrdinalIgnoreCase));
         }
 
-        static Dictionary<string, string> ReadSectioned(string file)
+        internal static Dictionary<string, string> ReadSectioned(string file)
         {
             var d = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             if (file == null || !File.Exists(file)) return d;
@@ -80,7 +80,7 @@ namespace Ignition
         }
 
         /// <summary>Sets one option, keeping the file's other lines and comments.</summary>
-        static void WriteSectioned(string file, string section, string key, string value)
+        internal static void WriteSectioned(string file, string section, string key, string value)
         {
             var lines = File.Exists(file) ? File.ReadAllLines(file).ToList() : new List<string>();
             // ReadSectioned takes the last value, including in a repeated section.
@@ -168,7 +168,8 @@ namespace Ignition
         {
             switch (mode)
             {
-                case "native": return 1;
+                case "native":
+                case "dlaa": return 1;
                 case "ultra quality": return 0.77;
                 case "quality": return 2 / 3.0;
                 case "balanced": return 0.58;
@@ -404,11 +405,20 @@ namespace Ignition
             ShowWidescreen();
         }
 
+        /// <summary>Kelvaroq's F10 menu saves to a file of its own: what it or Ignition changed last goes into both.</summary>
+        void SyncKelvaroq()
+        {
+            try { if (Kelvaroq.Is(pkg)) Kelvaroq.SyncGraphics(pkg, GameSettingsFile()); }
+            catch (Exception ex) { Log("Kelvaroq's graphics.json: " + ex.Message); }
+        }
+
         void AddGameGraphics(Action<Control> add)
         {
             string file = GameSettingsFile();
+            bool kelvaroq = Kelvaroq.Is(pkg);
+            if (game == null) SyncKelvaroq();
             var now = ReadSectioned(file);
-            var resolutions = Bogdy.Is(pkg) ? Bogdy.Resolutions : VodkaGraphics() ? LarpSettings.VodkaResolutions : Opt("resolution").Values;
+            var resolutions = kelvaroq ? Kelvaroq.Values(Opt("resolution")) : Bogdy.Is(pkg) ? Bogdy.Resolutions : VodkaGraphics() ? LarpSettings.VodkaResolutions : Opt("resolution").Values;
             var segs = new Dictionary<string, (IChoice Seg, string[] Values)>();
             // what this PC can't run is marked on the upscaler and frame generator cards
             var card = LarpCard();
@@ -702,7 +712,7 @@ namespace Ignition
                     }
                     foreach (var o in mine)
                     {
-                        var values = new[] { "default" }.Concat(o.Key == "resolution" ? resolutions : o.Values).ToArray();
+                        var values = new[] { "default" }.Concat(o.Key == "resolution" ? resolutions : kelvaroq ? Kelvaroq.Values(o) : o.Values).ToArray();
                         bool cards = o.Key == "upscaler" || o.Key == "frame_generator";
                         IChoice seg;
                         if (cards)
@@ -761,6 +771,7 @@ namespace Ignition
                 string f = GameSettingsFile();
                 foreach (var c in locked) c.Enabled = !running && f != null;
                 if (running || f == null) return;
+                SyncKelvaroq();
                 var read = ReadSectioned(f);
                 showing = true;
                 try
