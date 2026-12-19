@@ -20,6 +20,8 @@ namespace Ignition
         /// <summary>Whether the installed larp is Kelvaroq.</summary>
         public static bool Is(Package pkg) => !pkg.IsDarner && PackageUpdate.EnvPrefixes(pkg.LarpExe).Contains("KELVAROQ");
 
+        static readonly string[] FrameGenerations = { "off", "2x", "3x", "4x", "5x", "6x", "8x", "dynamic" };
+
         /// <summary>The values it takes for an option of the Graphics page, where they aren't larp's
         /// (crates/kelvaroq-game/src/settings/generated_values.rs).</summary>
         public static string[] Values(LarpSettings.Option o)
@@ -27,6 +29,7 @@ namespace Ignition
             switch (o.Key)
             {
                 case "resolution": return new[] { "3840x2160", "2560x1440", "1920x1080", "1664x936", "1280x720" };
+                case "frame_generation": return FrameGenerations;
                 case "upscaler":
                 case "frame_generator": return o.Values.Where(v => v == "off" || v == "dlss" || v == "fsr").ToArray();
                 case "upscaler_mode": return new[] { "dlaa", "quality", "balanced", "performance", "ultra performance" };
@@ -85,7 +88,7 @@ namespace Ignition
             ("dlss_mode", "upscaler_mode", new[] { "dlaa", "quality", "balanced", "performance", "ultra performance", "custom" }),
             ("sharpen", "upscaler_sharpening", new[] { "off", "0.1", "0.2", "0.3", "0.4", "0.5", "0.6", "0.7", "0.8", "0.9", "1" }),
             ("reflex", "reflex", new[] { "off", "on", "boost" }),
-            ("frame_generation", "frame_generation", new[] { "off", "2x", "3x", "4x", "5x", "6x", "8x", "dynamic" }),
+            ("frame_generation", "frame_generation", FrameGenerations),
             ("frame_generator", "frame_generator", new[] { "dlss", "fsr", "xess" }),
             ("texture_detail", "texture_detail", new[] { "full", "1 level down", "2 levels down" }),
         };
@@ -101,9 +104,22 @@ namespace Ignition
         }
 
         /// <summary>The other way round; null for a value settings.ini has no word for.</summary>
-        static string FromJson(string field, object value, string[] values)
+        static string FromJson(string field, Dictionary<string, object> json, string[] values)
         {
+            if (!json.TryGetValue(field, out object value)) return null;
             if (value == null) return "default";
+            if (field == "frame_generation" && value is string mode)
+            {
+                // Like graphics.rs, only "on" consults the separate multiplier. F10 can leave an old one behind.
+                string word = mode.Trim().ToLowerInvariant();
+                if (word == "on")
+                {
+                    string pick = json.TryGetValue("frame_generation_multiplier", out object m) && m is int n
+                        ? n.ToString(CultureInfo.InvariantCulture) + "x" : null;
+                    return values.Contains(pick) ? pick : "2x";
+                }
+                value = word;
+            }
             if (field == "sharpen" || field == "texture_detail")
             {
                 double n;
@@ -146,7 +162,7 @@ namespace Ignition
             {
                 string line = Line(key);
                 if (line == null) continue;
-                if (fromGame) { if (json.TryGetValue(field, out object v)) ToIni(key, FromJson(field, v, values)); }
+                if (fromGame) ToIni(key, FromJson(field, json, values));
                 else json[field] = ToJson(field, ini[line], values);
             }
             if (!fromGame)
