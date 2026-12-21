@@ -163,16 +163,16 @@ namespace Ignition
 
         protected override void OnShown(EventArgs e) { base.OnShown(e); box.Focus(); }
 
-        /// <summary>The repository from what was typed: owner/name itself, a github.com link to it, or a git.gtahub.st
-        /// link (kept as git.gtahub.st/owner/name).</summary>
+        /// <summary>The repository from what was typed: owner/name itself, a github.com link to it, or a git.gtahub.st or gitlab.com
+        /// link (kept with its host in front, as git.gtahub.st/owner/name).</summary>
         public static string ParseRepo(string text)
         {
             string repo = (text ?? "").Trim().Trim('/');
-            var m = Regex.Match(repo, @"(?:^|//|\b)(github\.com|" + Regex.Escape(GitHub.GtaHub) + @")/([^/\s]+/[^/\s#?]+)", RegexOptions.IgnoreCase);
+            var m = Regex.Match(repo, @"(?:^|//|\b)(github\.com|" + Regex.Escape(GitHub.GtaHub) + "|" + Regex.Escape(GitHub.GitLab) + @")/([^/\s]+/[^/\s#?]+)", RegexOptions.IgnoreCase);
             if (m.Success)
             {
                 repo = Regex.Replace(m.Groups[2].Value, @"\.git$", "", RegexOptions.IgnoreCase);
-                if (!m.Groups[1].Value.Equals("github.com", StringComparison.OrdinalIgnoreCase)) repo = GitHub.GtaHub + "/" + repo;
+                if (!m.Groups[1].Value.Equals("github.com", StringComparison.OrdinalIgnoreCase)) repo = m.Groups[1].Value.ToLowerInvariant() + "/" + repo;
             }
             return GitHub.ValidRepo(repo) ? repo : null;
         }

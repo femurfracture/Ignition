@@ -18,6 +18,8 @@ namespace Ignition
         /// <summary>The Gitea server some builds of larp moved to from GitHub. A repository there is written with the host in
         /// front (git.gtahub.st/owner/name); one without a host is on GitHub.</summary>
         public const string GtaHub = "git.gtahub.st";
+        /// <summary>GitLab, where some builds publish their releases (J-BOX): written the same way, gitlab.com/owner/name.</summary>
+        public const string GitLab = "gitlab.com";
         public const string BogdyRepo = GtaHub + "/ByBogdy/victory-bogdy";
 
         /// <summary>LarpCity's larp (its CNF build): its releases are named as larp's (larp-v1.2.4-windows-FULL.zip).</summary>
@@ -37,40 +39,56 @@ namespace Ignition
         /// <summary>larp-dilih: its controls.ini is its own keymap (sections of actions), not larp's pad buttons.</summary>
         public const string DilihRepo = "RicerBoy/DropItLikeItsHot";
 
+        // the tags of Builds (declared first: static fields are set in the order they are written)
+        static readonly string[] Nv = { "NVIDIA" }, Amd = { "AMD" }, NvAmd = { "NVIDIA", "AMD" }, NvAmdArc = { "NVIDIA", "AMD", "ARC" };
+
         /// <summary>The builds of larp offered by name (Settings > Translation layer > larp, and the first start), each
-        /// from its releases (on GitHub or gtahub), installed and updated the same way. DelusionFix, dilih and Gimzzy are
-        /// forks (their BUILD.txt isn't larp's): their updates are told by the version in their release's tag.</summary>
-        public static readonly (string Label, string Repo)[] Builds =
+        /// from its releases (on GitHub, gtahub or GitLab), installed and updated the same way. DelusionFix, dilih and Gimzzy
+        /// are forks (their BUILD.txt isn't larp's): their updates are told by the version in their release's tag.
+        /// Sorted as portradar.net sorts them, by the cards a build is made for: NVIDIA and AMD, NVIDIA, AMD, then NVIDIA,
+        /// AMD and Intel Arc (Arc still a work in progress there), each with those cards as its tags. Kelvaroq, VCRR, VIBox
+        /// and J-BOX are programs of their own rather than builds of larp, so they go by their own names.</summary>
+        public static readonly (string Label, string Repo, string[] Cards)[] Builds =
         {
-            ("larp [CNF]", DefaultLarpRepo),
-            ("larp [LarpCity]", LarpCityRepo),
-            ("larp [DelusionFix]", "DelusionalWizard/DelusionFix"),
-            ("larp [dilih]", DilihRepo),
-            ("larp [Gimzzy]", GimzzyRepo),
-            // from the list of builds on larp's Fluxer server (2026-12-10), the ones with a zip Ignition can install
-            ("larp [larpcity fork]", "Yahiake/larp"),
-            ("larp [No RTX]", "gleb4456/LARP-no-rtx-fix"),
-            ("larp [bandaid]", "dasidk/bandaid"),
-            ("larp [vespera]", "JonathanMXO/vespera"),
-            ("larp [larp-winner]", "AvixWinner/larp-winner"),
-            ("larp [yotikz]", "Kosko4578/yotikz"),
-            ("larp [Jaxe]", GtaHub + "/MrEikka/jaxe"),
-            ("larp [LARPSLOP]", "wizard369op/wizardslop"),
-            ("larp [larp-amd]", "iceboerg00/larp-amd"),
-            ("larp [Thanos]", "LovelyCrybaby/thanos-larp"),
-            ("larp [sousa]", "SousaTrashBin/larp"),
-            ("larp [larp-refined]", "notpyrodonkey/larp-refined"),
-            ("larp [VODKA]", "skuza-oss/vodka"),
-            ("larp [Aura]", "nogueiraaaabb/aura"), // a package for each card: see AuraFlavour
-            ("larp [victory-bogdy]", BogdyRepo), // its own switches: see Bogdy.cs
-            ("larp [Kelvaroq]", "fablinoo/kelvaroq"), // the same: see Kelvaroq.cs
+            // NVIDIA and AMD
+            ("larp [CNF]", DefaultLarpRepo, NvAmd),
+            ("larp [DelusionFix]", "DelusionalWizard/DelusionFix", NvAmd),
+            ("larp [No RTX]", "gleb4456/LARP-no-rtx-fix", NvAmd),
+            ("VIBox", GtaHub + "/VIBox/VIBox", NvAmd),
+            ("larp [larp-more-better]", GtaHub + "/larp-more-better/larp-more-better", NvAmd),
+            ("larp [Aura]", "nogueiraaaabb/aura", NvAmd), // a package for each card: see AuraFlavour
+            // NVIDIA
+            ("larp [dilih]", DilihRepo, Nv),
+            ("larp [bandaid]", "dasidk/bandaid", Nv),
+            ("larp [vespera]", "JonathanMXO/vespera", Nv),
+            ("larp [Gimzzy]", GimzzyRepo, Nv),
+            ("larp [larp-winner]", "AvixWinner/larp-winner", Nv),
+            ("larp [yotikz]", "Kosko4578/yotikz", Nv),
+            ("VCRR", "sh4rron/vcrr", Nv),
+            ("J-BOX", GitLab + "/j-group9013850/J-BOX", Nv), // its source is on gtahub, its releases on GitLab
+            ("larp [VODKA]", "skuza-oss/vodka", Nv), // AMD is experimental in it
+            // AMD
+            ("larp [Jaxe]", GtaHub + "/MrEikka/jaxe", Amd),
+            ("larp [LARPSLOP]", "wizard369op/wizardslop", Amd),
+            ("larp [larp-amd]", "iceboerg00/larp-amd", Amd),
+            ("larp [sousa]", "SousaTrashBin/larp", Amd),
+            ("larp [larp-refined]", "notpyrodonkey/larp-refined", Amd),
+            ("larp [victory-bogdy]", BogdyRepo, Amd), // NVIDIA is experimental in it; its own switches: see Bogdy.cs
+            // NVIDIA, AMD and Intel Arc
+            ("larp [LarpCity]", LarpCityRepo, NvAmdArc),
+            ("larp [larpcity fork]", "Yahiake/larp", NvAmdArc),
+            ("Kelvaroq", "fablinoo/kelvaroq", NvAmdArc), // its own extras: Kelvaroq.cs
+            // not on portradar.net, and its repository is gone (2026-12-21)
+            ("larp [Thanos]", "LovelyCrybaby/thanos-larp", new string[0]),
         };
 
-        static bool OnGtaHub(string repo) => repo.StartsWith(GtaHub + "/", StringComparison.OrdinalIgnoreCase);
 
-        /// <summary>owner/name (on GitHub) or git.gtahub.st/owner/name.</summary>
+        static bool OnGtaHub(string repo) => repo.StartsWith(GtaHub + "/", StringComparison.OrdinalIgnoreCase);
+        static bool OnGitLab(string repo) => repo.StartsWith(GitLab + "/", StringComparison.OrdinalIgnoreCase);
+
+        /// <summary>owner/name (on GitHub), git.gtahub.st/owner/name or gitlab.com/owner/name.</summary>
         public static bool ValidRepo(string s) =>
-            Regex.IsMatch(s ?? "", @"^(?:" + Regex.Escape(GtaHub) + @"/)?[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$", RegexOptions.IgnoreCase);
+            Regex.IsMatch(s ?? "", @"^(?:(?:" + Regex.Escape(GtaHub) + "|" + Regex.Escape(GitLab) + @")/)?[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$", RegexOptions.IgnoreCase);
 
         /// <summary>launcher.ini written before LarpCity moved to gtahub names its GitHub repository; this names the new one
         /// there instead, so its updates keep coming (and a version kept with larp_pin stays kept).</summary>
@@ -98,7 +116,7 @@ namespace Ignition
         /// repository, so the name picked (launcher.ini's larp_build_name) tells them apart; without it, the first one.</summary>
         public static int BuildIndex(string repo, string name = null)
         {
-            bool From((string Label, string Repo) b) => string.Equals(b.Repo, repo, StringComparison.OrdinalIgnoreCase);
+            bool From((string Label, string Repo, string[] Cards) b) => string.Equals(b.Repo, repo, StringComparison.OrdinalIgnoreCase);
             int named = Array.FindIndex(Builds, b => From(b) && string.Equals(b.Label, name, StringComparison.OrdinalIgnoreCase));
             return named >= 0 ? named : Array.FindIndex(Builds, From);
         }
@@ -222,6 +240,7 @@ namespace Ignition
         /// <summary>The repository's releases, newest first (drafts aren't listed by GitHub).</summary>
         public static List<Release> Releases(string repo, bool fresh = true)
         {
+            if (OnGitLab(repo)) return GitLabReleases(repo, fresh);
             // gtahub is a Gitea server: the same releases JSON as GitHub's, at its own address
             string url = OnGtaHub(repo)
                 ? "https://" + GtaHub + "/api/v1/repos/" + repo.Substring(GtaHub.Length + 1) + "/releases?limit=30"
@@ -249,6 +268,31 @@ namespace Ignition
                             Url = a.TryGetValue("browser_download_url", out var au) ? au as string ?? "" : "",
                             Size = a.TryGetValue("size", out var sz) ? Convert.ToInt64(sz) : 0,
                         });
+                JoinParts(r.Assets);
+                list.Add(r);
+            }
+            return list.OrderByDescending(r => r.Published).ToList();
+        }
+
+        /// <summary>A GitLab project's releases, newest first. GitLab's JSON names things its own way: the files are the
+        /// release's links (a release coming later is left out).</summary>
+        static List<Release> GitLabReleases(string repo, bool fresh)
+        {
+            string url = "https://" + GitLab + "/api/v4/projects/" + Uri.EscapeDataString(repo.Substring(GitLab.Length + 1)) + "/releases?per_page=30";
+            string json = Fetch(url, repo, fresh);
+            var ser = new System.Web.Script.Serialization.JavaScriptSerializer { MaxJsonLength = int.MaxValue };
+            string Text(Dictionary<string, object> o, string key) => o.TryGetValue(key, out var v) ? v as string ?? "" : "";
+            var list = new List<Release>();
+            foreach (var o in ser.Deserialize<object[]>(json).OfType<Dictionary<string, object>>())
+            {
+                if (o.TryGetValue("upcoming_release", out var up) && up is bool later && later) continue;
+                var r = new Release { Tag = Text(o, "tag_name"), Name = Text(o, "name"), Body = Text(o, "description") };
+                if (o.TryGetValue("_links", out var lk) && lk is Dictionary<string, object> links) r.Page = Text(links, "self");
+                if (DateTime.TryParse(Text(o, "released_at"), null, System.Globalization.DateTimeStyles.AdjustToUniversal | System.Globalization.DateTimeStyles.AssumeUniversal, out var pt))
+                    r.Published = pt;
+                if (o.TryGetValue("assets", out var al) && al is Dictionary<string, object> assets && assets.TryGetValue("links", out var ls) && ls is object[] arr)
+                    foreach (var a in arr.OfType<Dictionary<string, object>>())
+                        r.Assets.Add(new Asset { Name = Text(a, "name"), Url = Text(a, "url") });
                 JoinParts(r.Assets);
                 list.Add(r);
             }
@@ -382,6 +426,7 @@ namespace Ignition
                     if (r.Tag.StartsWith("launcher-", StringComparison.OrdinalIgnoreCase)) continue; // victory-bogdy's own launcher, with its DLSS and PowerShell zips
                     var zips = r.Assets.Where(a => a.Name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)
                                                    && a.Name.IndexOf("UPDATE", StringComparison.OrdinalIgnoreCase) < 0
+                                                   && a.Name.IndexOf("dropin", StringComparison.OrdinalIgnoreCase) < 0 // Larp More Better's update from one version
                                                    && a.Name.IndexOf("source", StringComparison.OrdinalIgnoreCase) < 0
                                                    && a.Name.IndexOf("linux", StringComparison.OrdinalIgnoreCase) < 0
                                                    && (AuraFlavour(a.Name) ?? flavour).Equals(flavour, StringComparison.OrdinalIgnoreCase)).ToList();

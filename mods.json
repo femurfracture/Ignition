@@ -64,26 +64,22 @@
       "author": "Sweet Victory",
       "category": "Character",
       "summary": "Play as any story character in place of Lucia or Jason, with their own looks and outfits. F5 menu.",
-      "description": "Play the story with any of the game's 312 story characters in place of Lucia or Jason: their own face, body, hair and outfits, with the protagonist's moves, phone, missions and cutscenes unchanged.\n\nPress F5 in the game (controller: RB + d-pad right) and choose who Lucia and Jason play as. Then save and load that save once, so the game's wardrobe works on the new character. Swap places shows the game's own copy of that character as Lucia or Jason, so nobody is doubled.\n\nKerosene also opens on F5, so change one of the keys if you use both. Don't use it with another mod that changes the protagonists' look, like The Vicky Mod. It goes into bin\\ as winmm.dll, next to larp.exe. Made by Sweet Victory.",
+      "description": "Play the story with any of the game's 312 story characters in place of Lucia or Jason: their own face, body, hair and outfits, with the protagonist's moves, phone, missions and cutscenes unchanged.\n\nPress F5 in the game (controller: RB + d-pad right) and choose who Lucia and Jason play as. Swap places shows the game's own copy of that character as Lucia or Jason, so nobody is doubled.\n\nKerosene also opens on F5, so change one of the keys if you use both. Don't use it with another mod that changes the protagonists' look, like The Vicky Mod. It's a big download, about 800 MB, because Vicki's voice is inside it. VISE loads it. Made by Sweet Victory.",
       "picture": "https://raw.githubusercontent.com/Sweet-Victory/protagonist-swap-mod/main/images/vicki-and-raul-story-scene.jpg",
       "page": "https://github.com/Sweet-Victory/protagonist-swap-mod",
       "github": "Sweet-Victory/protagonist-swap-mod",
-      "asset": "^ProtagonistSwapMod-.*[.]zip$",
+      "asset": "^protagonist-swap[.]dll$",
       "steps": [
         {
-          "copy": "for-CNF/winmm.dll",
-          "to": "bin"
+          "copy": "protagonist-swap.dll",
+          "to": "plugins/dlls"
+        },
+        {
+          "bundled": "dll-bridge.asi",
+          "to": "plugins"
         }
       ],
-      "darner": {
-        "description": "Play the story with any of the game's 312 story characters in place of Lucia or Jason: their own face, body, hair and outfits, with the protagonist's moves, phone, missions and cutscenes unchanged.\n\nPress F5 in the game (controller: RB + d-pad right) and choose who Lucia and Jason play as. Then save and load that save once, so the game's wardrobe works on the new character. Swap places shows the game's own copy of that character as Lucia or Jason, so nobody is doubled.\n\nKerosene also opens on F5, so change one of the keys if you use both. Don't use it with another mod that changes the protagonists' look, like The Vicky Mod. It goes into Darner's mods folder (%LOCALAPPDATA%\\darner\\mods), where Darner loads it. Made by Sweet Victory.",
-        "steps": [
-          {
-            "copy": "for-Darner/protagonist-swap.dll",
-            "to": "mods"
-          }
-        ]
-      }
+      "darner": false
     },
     {
       "id": "meritline",

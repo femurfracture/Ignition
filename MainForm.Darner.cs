@@ -32,7 +32,7 @@ namespace Ignition
             chosenLayer = pkg.Layer;
             customChosen = chosenLayer != "darner" && CustomLarpInstalled;
             add(SectionLabel(L.T("TRANSLATION LAYER")));
-            // larp is a dropdown of its builds (CNF, LarpCity, DelusionFix, dilih, Gimzzy); then Darner, then Custom
+            // larp is a dropdown of its builds, sorted and tagged by the cards they are made for (GitHub.Builds); then Darner, then Custom
             layerLarp = new PillRadio(LarpPillText());
             layerDarner = new PillRadio("Darner");
             layerCustom = new PillRadio(L.T("Custom"));
@@ -42,7 +42,7 @@ namespace Ignition
                 if (!layerLarp.Enabled) return;
                 int now = LarpBuild;
                 ChoiceList.ShowUnder(layerLarp, GitHub.Builds.Select(b => b.Label).ToArray(), customChosen || darner ? -1 : now,
-                                     i => { if (i < 0) RevertLayerPills(); else PickBuild(i); }, maxRows: 3);
+                                     i => { if (i < 0) RevertLayerPills(); else PickBuild(i); }, maxRows: 6, tags: i => GitHub.Builds[i].Cards);
             };
             layerDarner.CheckedChanged += (s, e) => { if (layerDarner.Checked && !layerPillsSetting) { ShowCustomPanel(false); PickLayer("darner"); } };
             layerCustom.CheckedChanged += (s, e) => { if (layerCustom.Checked && !layerPillsSetting) PickLarpOrCustom(custom: true); };

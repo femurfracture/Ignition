@@ -2301,8 +2301,10 @@ namespace Ignition
                 psi.EnvironmentVariables["LARP_DATA_DIR"] = pkg.DataDir;
                 AccountName(psi);
                 psi.EnvironmentVariables["LARP_FRAME_RATE"] = FrameRate;
-                psi.EnvironmentVariables["LARP_DLSS_PATH"] = Path.Combine(pkg.Bin, "dlss");
-                psi.EnvironmentVariables["LARP_FSR_PATH"] = Path.Combine(pkg.Bin, "fsr");
+                // bin\dlss and bin\fsr, or bin\sdk\dlss and bin\sdk\fsr where a build keeps them there instead (J-BOX)
+                string Sdk(string name) { string own = Path.Combine(pkg.Bin, name), sdk = Path.Combine(pkg.Bin, "sdk", name); return !Directory.Exists(own) && Directory.Exists(sdk) ? sdk : own; }
+                psi.EnvironmentVariables["LARP_DLSS_PATH"] = Sdk("dlss");
+                psi.EnvironmentVariables["LARP_FSR_PATH"] = Sdk("fsr");
                 // the intro, said both ways, so no default of larp's decides it (crates/larp-hle/src/modules/bink.rs)
                 psi.EnvironmentVariables["LARP_SKIP_INTRO"] = introBox.Checked ? "0" : "1";
                 psi.EnvironmentVariables["LARP_SKIP_BINK"] = "0";

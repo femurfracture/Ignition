@@ -100,7 +100,7 @@ namespace Ignition
             download.Click += (s, e) =>
             {
                 if (installing || downloading != null) return;
-                ChoiceList.ShowUnder(download, GitHub.Builds.Select(b => b.Label).ToArray(), -1, i => { if (i >= 0) Download(GitHub.Builds[i].Repo + BuildMark + GitHub.Builds[i].Label); }, maxRows: 3);
+                ChoiceList.ShowUnder(download, GitHub.Builds.Select(b => b.Label).ToArray(), -1, i => { if (i >= 0) Download(GitHub.Builds[i].Repo + BuildMark + GitHub.Builds[i].Label); }, maxRows: 6, tags: i => GitHub.Builds[i].Cards);
             };
             darner.Click += (s, e) => DownloadDarner();
             custom.Click += (s, e) => Custom();

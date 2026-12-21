@@ -348,9 +348,10 @@ namespace Ignition
                 u.BuildLine = (name ?? "larp fork") + (version != null ? " v" + version : "") + ForkMark + Path.GetFileName(Path.GetFullPath(source).TrimEnd('\\'));
             }
             // larp's runtime libraries the package doesn't bring (DelusionFix leaves them to its configure.cmd)
-            // (Aura and victory-bogdy leave out d3d12SDKLayers.dll on purpose: Direct3D's debug layer, which playing never loads)
-            bool noDebugLayer = u.engine || FileName(exe.Rel).Equals(Bogdy.Exe, StringComparison.OrdinalIgnoreCase);
-            u.Missing = Runtime.Where(r => !(noDebugLayer && r.EndsWith("SDKLayers.dll", StringComparison.OrdinalIgnoreCase))
+            // (Aura, victory-bogdy and Larp More Better leave out d3d12SDKLayers.dll: Direct3D's debug layer, which playing never loads)
+            // (J-BOX and VIBox load none of them: jbox.exe brings its own D3D12Core.dll, vibox.exe uses Windows' Direct3D)
+            bool ownRuntime = new[] { "jbox.exe", "vibox.exe" }.Contains(FileName(exe.Rel), StringComparer.OrdinalIgnoreCase);
+            u.Missing = ownRuntime ? new List<string>() : Runtime.Where(r => !r.EndsWith("SDKLayers.dll", StringComparison.OrdinalIgnoreCase)
                                            && !entries.Any(e => e.Rel.Equals(u.prefix + (u.engine ? "engine/" : bin) + r, StringComparison.OrdinalIgnoreCase))).ToList();
             return u;
         }
@@ -564,7 +565,13 @@ namespace Ignition
         /// <summary>A BUILD.txt line in a few words: "v1.1.6 (NVIDIA)", "the build of 5 Dec 2026, 05:57", or null.</summary>
         public static string Describe(string buildLine)
         {
-            if (ForkName(buildLine) is string fork) return L.F("{0} (a larp fork)", fork);
+            if (ForkName(buildLine) is string fork)
+            {
+                // Kelvaroq and VCRR are programs of their own: their name as the list of builds writes it ("vcrr v0.4.3" is VCRR v0.4.3)
+                string own = GitHub.Builds.Select(b => b.Label).FirstOrDefault(n => !n.StartsWith("larp ")
+                    && (fork.Equals(n, StringComparison.OrdinalIgnoreCase) || fork.StartsWith(n + " ", StringComparison.OrdinalIgnoreCase)));
+                return own != null ? own + fork.Substring(own.Length) : L.F("{0} (a larp fork)", fork);
+            }
             var v = LarpVersion(buildLine);
             if (v != null)
             {

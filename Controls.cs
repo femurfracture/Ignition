@@ -1195,17 +1195,37 @@ namespace Ignition
 
         /// <summary>Draws a row's picture (an account's) in the square given, before its text; null for none.</summary>
         public Action<Graphics, int, Rectangle> Icon { get; set; }
+        /// <summary>A row's tags, small labels at its right (the cards a larp build is made for: NVIDIA, AMD, ARC); null for none.</summary>
+        public Func<int, string[]> Tags { get; set; }
+
+        static Color TagColor(string tag) =>
+            tag == "NVIDIA" ? Color.FromArgb(118, 185, 0) : tag == "AMD" ? Color.FromArgb(237, 28, 36) : tag == "ARC" ? Color.FromArgb(59, 150, 230) : Theme.Text;
+
+        int TagGap => (int)(6 * K);
+        int TagPadX => (int)(7 * K);
+        int TagsWidth(Font font, string[] tags)
+        {
+            int w = 0;
+            foreach (string t in tags ?? new string[0]) w += TextRenderer.MeasureText(t, font, Size.Empty, TextFormatFlags.NoPadding).Width + 2 * TagPadX + TagGap;
+            return w;
+        }
         /// <summary>The picture's size in 96-dpi pixels, with the space after it.</summary>
         public const int IconDip = 26, IconGapDip = 10;
 
         /// <summary>The choices in a list dropped down under <paramref name="under"/> (as wide as it), as the dropdowns
         /// show them; <paramref name="picked"/> gets the one picked, or -1 when the list closed without one. With
         /// <paramref name="maxRows"/>, that many rows show and the list scrolls to the rest (the chosen one in view).</summary>
-        public static void ShowUnder(Control under, string[] choices, int chosen, Action<int> picked, int maxRows = 0)
+        public static void ShowUnder(Control under, string[] choices, int chosen, Action<int> picked, int maxRows = 0, Func<int, string[]> tags = null)
         {
             float k = under.DeviceDpi / 96f * Theme.Zoom;
-            var list = new ChoiceList(choices, chosen, (int)(16 * k)) { Font = Theme.Z(Theme.Body), MaxRows = maxRows };
-            list.Size = new Size(under.Width, list.HeightFor(k));
+            var list = new ChoiceList(choices, chosen, (int)(16 * k)) { Font = Theme.Z(Theme.Body), MaxRows = maxRows, Tags = tags };
+            int width = under.Width;
+            var small = Theme.Z(Theme.Small); // shared: not disposed
+            if (tags != null)
+                for (int i = 0; i < choices.Length; i++) // wide enough for each row's name, tags, tick and scroll bar
+                    width = Math.Max(width, (int)(16 * k) + TextRenderer.MeasureText(choices[i], list.Font, Size.Empty, TextFormatFlags.NoPadding).Width
+                                            + (int)(16 * k) + list.TagsWidth(small, tags(i)) + (int)(48 * k));
+            list.Size = new Size(width, list.HeightFor(k));
             list.Reveal(chosen);
             int result = -1;
             var host = new ToolStripControlHost(list) { Margin = Padding.Empty, Padding = Padding.Empty, AutoSize = false, Size = list.Size };
@@ -1285,8 +1305,31 @@ namespace Ignition
                     Icon(g, i, new Rectangle(x, r.Y + (r.Height - s) / 2, s, s));
                     x += s + (int)(IconGapDip * k);
                 }
-                TextRenderer.DrawText(g, choices[i], Font, new Rectangle(x, r.Y, r.Right - x, r.Height), c,
-                                      TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
+                int textRight = r.Right;
+                string[] tags = Tags?.Invoke(i);
+                if (tags != null && tags.Length > 0)
+                {
+                    var small = Theme.Z(Theme.Small); // shared: not disposed
+                    // right to left, ending where the tick goes
+                    int tx = r.Right - (int)(34 * k), th = small.Height + (int)(4 * k);
+                    for (int t = tags.Length - 1; t >= 0; t--)
+                    {
+                        int tw = TextRenderer.MeasureText(tags[t], small, Size.Empty, TextFormatFlags.NoPadding).Width + 2 * TagPadX;
+                        tx -= tw;
+                        var tr = new Rectangle(tx, r.Y + (r.Height - th) / 2, tw, th);
+                        var tc = TagColor(tags[t]);
+                        using (var path = Theme.Rounded(new RectangleF(tr.X, tr.Y, tr.Width, tr.Height), th / 2f))
+                        {
+                            using (var b = new SolidBrush(Color.FromArgb(40, tc))) g.FillPath(b, path);
+                            using (var pen = new Pen(Color.FromArgb(150, tc), 1f)) g.DrawPath(pen, path);
+                        }
+                        TextRenderer.DrawText(g, tags[t], small, tr, tc, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
+                        tx -= TagGap;
+                    }
+                    textRight = tx - (int)(6 * k);
+                }
+                TextRenderer.DrawText(g, choices[i], Font, new Rectangle(x, r.Y, textRight - x, r.Height), c,
+                                      TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
                 if (i == chosen)
                 {
                     // a tick at the right, where the box has its chevron
