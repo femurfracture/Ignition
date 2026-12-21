@@ -78,8 +78,6 @@ namespace Ignition
             ("larp [LarpCity]", LarpCityRepo, NvAmdArc),
             ("larp [larpcity fork]", "Yahiake/larp", NvAmdArc),
             ("Kelvaroq", "fablinoo/kelvaroq", NvAmdArc), // its own extras: Kelvaroq.cs
-            // not on portradar.net, and its repository is gone (2026-12-21)
-            ("larp [Thanos]", "LovelyCrybaby/thanos-larp", new string[0]),
         };
 
 
