@@ -3034,6 +3034,9 @@ Dodatek
 An upscaler of its own, in bin\dittosr, set up by its dittosr.ini.
 Osobny upscaler w bin\dittosr, ustawiany w jego dittosr.ini.
 
+Available multipliers depend on the card and driver.
+Dostępne mnożniki zależą od karty graficznej i sterownika.
+
 Up to 6x on RTX 50 cards, 2x on RTX 40.
 Do 6x na kartach RTX 50, 2x na RTX 40.
 

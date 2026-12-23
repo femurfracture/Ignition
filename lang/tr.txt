@@ -3034,6 +3034,9 @@ Eklenti
 An upscaler of its own, in bin\dittosr, set up by its dittosr.ini.
 bin\dittosr içinde ayrı bir ölçekleyici, ayarları dittosr.ini dosyasında.
 
+Available multipliers depend on the card and driver.
+Kullanılabilir çarpanlar ekran kartına ve sürücüye bağlıdır.
+
 Up to 6x on RTX 50 cards, 2x on RTX 40.
 RTX 50 kartlarda 6x'e kadar, RTX 40'ta 2x.
 

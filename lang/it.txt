@@ -3034,6 +3034,9 @@ Componente aggiuntivo
 An upscaler of its own, in bin\dittosr, set up by its dittosr.ini.
 Un upscaler a sé, in bin\dittosr, regolato dal suo dittosr.ini.
 
+Available multipliers depend on the card and driver.
+I moltiplicatori disponibili dipendono dalla scheda video e dal driver.
+
 Up to 6x on RTX 50 cards, 2x on RTX 40.
 Fino a 6x sulle schede RTX 50, 2x sulle RTX 40.
 

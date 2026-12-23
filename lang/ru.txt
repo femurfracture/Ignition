@@ -3034,6 +3034,9 @@ Add-on
 An upscaler of its own, in bin\dittosr, set up by its dittosr.ini.
 Отдельный апскейлер в bin\dittosr, настраивается в его dittosr.ini.
 
+Available multipliers depend on the card and driver.
+Доступные множители зависят от видеокарты и драйвера.
+
 Up to 6x on RTX 50 cards, 2x on RTX 40.
 До 6x на картах RTX 50, 2x на RTX 40.
 

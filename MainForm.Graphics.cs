@@ -185,7 +185,7 @@ namespace Ignition
         }
 
         /// <summary>The cards of the upscaler or frame generator: who makes each, what it does, and whether it runs here.</summary>
-        static OptionCards.Card[] UpscalerCards(string key, string[] values, List<Hardware.Feature> features, string byDefault)
+        static OptionCards.Card[] UpscalerCards(string key, string[] values, List<Hardware.Feature> features, string byDefault, bool kelvaroq)
         {
             string Ready(string v)
             {
@@ -214,7 +214,10 @@ namespace Ignition
                     case "upscaler/fsr": c.Maker = "AMD"; c.About = L.T("FSR 4 on the AMD cards that have it, else FSR 3.1. Runs on any card."); break;
                     case "upscaler/dittosr": c.Maker = L.T("Add-on"); c.About = L.T("An upscaler of its own, in bin\\dittosr, set up by its dittosr.ini."); break;
                     case "frame_generator/default": c.Maker = L.T("larp's pick"); c.About = L.F("{0} on this PC. larp uses DLSS if the card supports it, and FSR otherwise.", Name(byDefault)); break;
-                    case "frame_generator/dlss": c.Maker = "NVIDIA"; c.About = L.T("Up to 6x on RTX 50 cards, 2x on RTX 40."); break;
+                    case "frame_generator/dlss":
+                        c.Maker = "NVIDIA";
+                        c.About = kelvaroq ? L.T("Available multipliers depend on the card and driver.") : L.T("Up to 6x on RTX 50 cards, 2x on RTX 40.");
+                        break;
                     case "frame_generator/fsr": c.Maker = "AMD"; c.About = L.T("2x, on any card."); break;
                     case "frame_generator/mvfg": c.Maker = L.T("larp's own"); c.About = L.T("Up to 6x, on any card."); break;
                     case "frame_generator/ditto": c.Maker = L.T("Add-on"); c.About = L.T("2x, with frame_gen=1 in its dittosr.ini."); break;
@@ -722,7 +725,7 @@ namespace Ignition
                         bool cards = o.Key == "upscaler" || o.Key == "frame_generator";
                         IChoice seg;
                         if (cards)
-                            seg = new OptionCards(UpscalerCards(o.Key, values, features, o.Key == "upscaler" ? upscalerDefault : generatorDefault));
+                            seg = new OptionCards(UpscalerCards(o.Key, values, features, o.Key == "upscaler" ? upscalerDefault : generatorDefault, kelvaroq));
                         else
                         {
                             // Default says what it gives where larp knows; an upscaler mode says how much of the screen it renders
