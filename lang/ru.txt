@@ -4233,3 +4233,6 @@ yes, experimental
 
 It doesn't bring {0}, which it needs to start. Open {1} once after installing and pick Runtimes.
 В нём нет {0}, без которых он не запустится. После установки один раз открой {1} и выбери Runtimes.
+
+Dynamic
+Динамический

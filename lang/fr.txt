@@ -4233,3 +4233,6 @@ oui, expérimental
 
 It doesn't bring {0}, which it needs to start. Open {1} once after installing and pick Runtimes.
 Il n'apporte pas {0}, dont il a besoin pour démarrer. Ouvre {1} une fois après l'installation et choisis Runtimes.
+
+Dynamic
+Dynamique

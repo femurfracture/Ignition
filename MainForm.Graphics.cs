@@ -26,7 +26,7 @@ namespace Ignition
             ["full"] = "Full", ["1 level down"] = "1 level down", ["2 levels down"] = "2 levels down",
             ["low"] = "Low", ["medium"] = "Medium", ["high"] = "High", ["ultra"] = "Ultra",
             ["native"] = "Native", ["ultra quality"] = "Ultra quality", ["centered"] = "Centered", ["screen edges"] = "Screen edges",
-            ["dlaa"] = "DLAA", ["dittosr"] = "DittoSR", ["mvfg"] = "MVFG", ["ditto"] = "DittoSR",
+            ["dlaa"] = "DLAA", ["dittosr"] = "DittoSR", ["mvfg"] = "MVFG", ["ditto"] = "DittoSR", ["dynamic"] = "Dynamic",
         };
 
         readonly List<Control> gameOptionRows = new List<Control>();
@@ -526,11 +526,11 @@ namespace Ignition
                 string n = Effective("frame_generation");
                 bad = false;
                 if (n == "off") text = L.T("Off") + Tag("frame_generation");
-                else if (up == "off") { text = L.F("{0}, but it needs an upscaler, so it's off while the upscaler is off.", n); bad = true; }
+                else if (up == "off") { text = L.F("{0}, but it needs an upscaler, so it's off while the upscaler is off.", ValueName(Opt("frame_generation"), n)); bad = true; }
                 else
                 {
                     string gen = Effective("frame_generator");
-                    text = L.F("{0} by {1}", n, ValueName(Opt("frame_generator"), gen)) + Tag("frame_generator");
+                    text = L.F("{0} by {1}", ValueName(Opt("frame_generation"), n), ValueName(Opt("frame_generator"), gen)) + Tag("frame_generator");
                     if ((gen == "fsr" || gen == "ditto") && n != "2x") text += "\n" + L.T("FSR and DittoSR make 2x at most.");
                     string missing = NotHere("frame_generator", gen);
                     bad = missing.Length > 0;
