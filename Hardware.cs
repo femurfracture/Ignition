@@ -100,7 +100,7 @@ namespace Ignition
                 try { var file = new FileInfo(Path.Combine(bin, rel)); return file.Exists && file.Length > 0; }
                 catch { return false; }
             }
-            bool dlss = has(@"dlss\nvngx_dlss.dll") || has(@"streamline\nvngx_dlss.dll"), /* Kelvaroq */ vodka = has("vodka-launcher.exe");
+            bool dlss = has(@"dlss\nvngx_dlss.dll") || has(@"streamline\nvngx_dlss.dll"), /* Kelvaroq */ vodka = has("vodka-launcher.exe") || has("tequila-launcher.exe");
             // Aura has frame generation as a Streamline set too
             bool streamline = vodka || !has(@"dlss\nvngx_dlssg.dll") && has(@"streamline\sl.interposer.dll");
             bool dlssg = streamline ? StreamlineDlls.All(n => has(Path.Combine("streamline", n))) : has(@"dlss\nvngx_dlssg.dll");

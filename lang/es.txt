@@ -4210,8 +4210,8 @@ Necesita una tarjeta NVIDIA RTX.
 Its files are in.
 Sus archivos ya están.
 
-Get its files first. Open VODKA's own launcher and pick System > Get Runtimes.
-Consigue primero sus archivos. Abre el propio launcher de VODKA y elige System > Get Runtimes.
+Get its files first. Open VODKA's own launcher and pick System > Runtimes.
+Consigue primero sus archivos. Abre el propio launcher de VODKA y elige System > Runtimes.
 
 Neural Rendering scale
 Escala de Neural Rendering
@@ -4227,3 +4227,6 @@ nvngx_dlssnr.dll no está en bin\dlss-nr-compat
 
 yes, experimental
 sí, experimental
+
+It doesn't bring {0}, which it needs to start. Open {1} once after installing and pick Runtimes.
+No trae {0}, que necesita para arrancar. Abre {1} una vez después de instalar y elige Runtimes.

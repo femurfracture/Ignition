@@ -4210,8 +4210,8 @@ NVIDIA RTX kart gerekir.
 Its files are in.
 Dosyaları yerinde.
 
-Get its files first. Open VODKA's own launcher and pick System > Get Runtimes.
-Önce dosyalarını al. VODKA'nın kendi başlatıcısını aç ve System > Get Runtimes'ı seç.
+Get its files first. Open VODKA's own launcher and pick System > Runtimes.
+Önce dosyalarını al. VODKA'nın kendi başlatıcısını aç ve System > Runtimes'ı seç.
 
 Neural Rendering scale
 Neural Rendering ölçeği
@@ -4227,3 +4227,6 @@ nvngx_dlssnr.dll bin\dlss-nr-compat içinde yok
 
 yes, experimental
 evet, deneysel
+
+It doesn't bring {0}, which it needs to start. Open {1} once after installing and pick Runtimes.
+Başlamak için ihtiyaç duyduğu {0} yok. Kurduktan sonra bir kez {1} dosyasını aç ve Runtimes'ı seç.

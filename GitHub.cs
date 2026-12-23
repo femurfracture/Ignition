@@ -21,6 +21,7 @@ namespace Ignition
         /// <summary>GitLab, where some builds publish their releases (J-BOX): written the same way, gitlab.com/owner/name.</summary>
         public const string GitLab = "gitlab.com";
         public const string BogdyRepo = GtaHub + "/ByBogdy/victory-bogdy";
+        public const string VodkaRepo = GtaHub + "/skuza/vodka";
 
         /// <summary>LarpCity's larp (its CNF build): its releases are named as larp's (larp-v1.2.4-windows-FULL.zip).</summary>
         public const string LarpCityRepo = GtaHub + "/gamingwithhomie69/larpcity";
@@ -32,6 +33,9 @@ namespace Ignition
         /// <summary>The GitHub repositories CNF and LarpCity came from before the move to gtahub (gamingwithhomie/larp
         /// was renamed larpcity/larp, and neither has releases now); launcher.ini may still name them.</summary>
         static readonly string[] OldLarpCityRepos = { "larpcity/larp", "gamingwithhomie/larp" };
+
+        /// <summary>VODKA's repository before it moved to gtahub (GitHub blocks it now).</summary>
+        const string OldVodkaRepo = "skuza-oss/vodka";
 
         /// <summary>GIMZZY larp, a fork: its releases are told by their tag (v4.5.1).</summary>
         public const string GimzzyRepo = GtaHub + "/gimzzy/GimzzyLarp";
@@ -52,7 +56,6 @@ namespace Ignition
         {
             // NVIDIA and AMD
             ("larp [CNF]", DefaultLarpRepo, NvAmd),
-            ("larp [DelusionFix]", "DelusionalWizard/DelusionFix", NvAmd),
             ("larp [No RTX]", "gleb4456/LARP-no-rtx-fix", NvAmd),
             ("VIBox", GtaHub + "/VIBox/VIBox", NvAmd),
             ("larp [larp-more-better]", GtaHub + "/larp-more-better/larp-more-better", NvAmd),
@@ -66,17 +69,14 @@ namespace Ignition
             ("larp [yotikz]", "Kosko4578/yotikz", Nv),
             ("VCRR", "sh4rron/vcrr", Nv),
             ("J-BOX", GitLab + "/j-group9013850/J-BOX", Nv), // its source is on gtahub, its releases on GitLab
-            ("larp [VODKA]", "skuza-oss/vodka", Nv), // AMD is experimental in it
+            ("larp [VODKA]", VodkaRepo, Nv), // AMD is experimental in it
+            ("larp [Tequila]", "recompdev/tequila", Nv), // a fork of VODKA, with its switches and settings
             // AMD
             ("larp [Jaxe]", GtaHub + "/MrEikka/jaxe", Amd),
             ("larp [LARPSLOP]", "wizard369op/wizardslop", Amd),
-            ("larp [larp-amd]", "iceboerg00/larp-amd", Amd),
-            ("larp [sousa]", "SousaTrashBin/larp", Amd),
-            ("larp [larp-refined]", "notpyrodonkey/larp-refined", Amd),
             ("larp [victory-bogdy]", BogdyRepo, Amd), // NVIDIA is experimental in it; its own switches: see Bogdy.cs
             // NVIDIA, AMD and Intel Arc
             ("larp [LarpCity]", LarpCityRepo, NvAmdArc),
-            ("larp [larpcity fork]", "Yahiake/larp", NvAmdArc),
             ("Kelvaroq", "fablinoo/kelvaroq", NvAmdArc), // its own extras: Kelvaroq.cs
         };
 
@@ -88,26 +88,28 @@ namespace Ignition
         public static bool ValidRepo(string s) =>
             Regex.IsMatch(s ?? "", @"^(?:(?:" + Regex.Escape(GtaHub) + "|" + Regex.Escape(GitLab) + @")/)?[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$", RegexOptions.IgnoreCase);
 
-        /// <summary>launcher.ini written before LarpCity moved to gtahub names its GitHub repository; this names the new one
-        /// there instead, so its updates keep coming (and a version kept with larp_pin stays kept).</summary>
-        public static void MoveLarpCity(string launcherIni)
+        /// <summary>launcher.ini written before LarpCity and VODKA moved to gtahub names their GitHub repositories; this names
+        /// the new ones there instead, so their updates keep coming (and a version kept with larp_pin stays kept).</summary>
+        public static void MoveRepos(string launcherIni)
         {
             try
             {
                 var ini = Package.ReadIni(launcherIni);
                 var moved = new Dictionary<string, string>();
-                foreach (string old in OldLarpCityRepos)
+                foreach (var (old, now) in OldLarpCityRepos.Select(o => (o, LarpCityRepo)).Concat(new[] { (OldVodkaRepo, VodkaRepo) }))
                 {
                     foreach (string key in new[] { "larp_repo", "larp_repo_installed" })
-                        if (ini.TryGetValue(key, out string v) && v.Trim().Equals(old, StringComparison.OrdinalIgnoreCase)) moved[key] = LarpCityRepo;
+                        if (ini.TryGetValue(key, out string v) && v.Trim().Equals(old, StringComparison.OrdinalIgnoreCase)) moved[key] = now;
                     if (ini.TryGetValue("larp_pin", out string pin) && pin.StartsWith(old + "@", StringComparison.OrdinalIgnoreCase))
-                        moved["larp_pin"] = LarpCityRepo + pin.Substring(old.Length);
+                        moved["larp_pin"] = now + pin.Substring(old.Length);
                 }
                 if (ini.TryGetValue("larp_repo", out string from) && from.Trim().Equals("larpcity/larp", StringComparison.OrdinalIgnoreCase))
                     moved["larp_build_name"] = "larp [LarpCity]";
                 if (moved.Count > 0) Package.WriteIni(launcherIni, moved);
             }
             catch { }
+            // a VODKA put aside for another build is kept under its repository's name
+            try { Shelf.Move(Path.GetDirectoryName(launcherIni), OldVodkaRepo, VodkaRepo); } catch { }
         }
 
         /// <summary>Which of <see cref="Builds"/> a repository is, or -1 (a Custom fork). CNF and LarpCity share one
@@ -427,6 +429,7 @@ namespace Ignition
                                                    && a.Name.IndexOf("dropin", StringComparison.OrdinalIgnoreCase) < 0 // Larp More Better's update from one version
                                                    && a.Name.IndexOf("source", StringComparison.OrdinalIgnoreCase) < 0
                                                    && a.Name.IndexOf("linux", StringComparison.OrdinalIgnoreCase) < 0
+                                                   && !a.Name.StartsWith("virage-", StringComparison.OrdinalIgnoreCase) // a tool beside VODKA 0.9.0's own zip
                                                    && (AuraFlavour(a.Name) ?? flavour).Equals(flavour, StringComparison.OrdinalIgnoreCase)).ToList();
                     if (zips.Count == 0) continue;
                     Version v = PackageUpdate.ParseVersion(r.Tag) ?? new Version(0, 0);

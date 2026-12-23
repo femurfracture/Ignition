@@ -566,13 +566,13 @@ namespace Ignition
         {
             get
             {
-                if (!larpCityMoved) { larpCityMoved = true; GitHub.MoveLarpCity(pkg.LauncherIni); }
+                if (!reposMoved) { reposMoved = true; GitHub.MoveRepos(pkg.LauncherIni); }
                 string v = Package.ReadIni(pkg.LauncherIni).TryGetValue("larp_repo", out string s) ? s.Trim() : "";
                 return GitHub.ValidRepo(v) ? v : GitHub.DefaultLarpRepo;
             }
         }
 
-        bool larpCityMoved;
+        bool reposMoved;
 
         /// <summary>Custom's panel in Settings > Translation layer: the GitHub repository of a larp fork.</summary>
         void AddLarpSourceSection(Action<Control> add)

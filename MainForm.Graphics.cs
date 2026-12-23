@@ -51,8 +51,14 @@ namespace Ignition
 
         // Ignition installs vodka.exe as larp.exe. Its companion launcher or the installed
         // fork's BUILD.txt identifies it even after a local install (no GitHub selection).
-        bool VodkaGraphics() => !pkg.IsDarner && (File.Exists(Path.Combine(pkg.Bin, "vodka-launcher.exe"))
-            || Regex.IsMatch(PackageUpdate.ForkName(pkg.BuildInfo()) ?? "", @"^vodka(?:$|[\s._-])", RegexOptions.IgnoreCase));
+        // Tequila, a fork of VODKA, has the same settings, sizes and switches.
+        bool VodkaGraphics() => !pkg.IsDarner && (IsBuild("vodka") || IsBuild("tequila"));
+
+        bool IsBuild(string name) => File.Exists(Path.Combine(pkg.Bin, name + "-launcher.exe"))
+            || Regex.IsMatch(PackageUpdate.ForkName(pkg.BuildInfo()) ?? "", "^" + name + @"(?:$|[\s._-])", RegexOptions.IgnoreCase);
+
+        /// <summary>A text about VODKA, with Tequila's name in it when that is the build installed.</summary>
+        string VodkaText(string text) => IsBuild("tequila") ? text.Replace("VODKA", "Tequila").Replace("System > Runtimes", "Runtimes") : text;
 
         string VodkaResolution()
         {
@@ -327,7 +333,7 @@ namespace Ignition
             fit.Changed += (s, e) => Save(() => IniSet(file, "borderless_fullscreen", VodkaWideFill[fit.Index]));
             fov.Changed += (s, e) => Save(() => IniSet(file, "fov_scale", WideFov[fov.Index] == "1.0" ? "" : WideFov[fov.Index]));
             add(OptionRow(L.T("Ultrawide"), mode));
-            add(Hint(L.T("VODKA's built-in VI-Ultrawide by outcome. It runs the game at the size of your screen, like an ultrawide monitor or a tablet you stream to.")));
+            add(Hint(VodkaText(L.T("VODKA's built-in VI-Ultrawide by outcome. It runs the game at the size of your screen, like an ultrawide monitor or a tablet you stream to."))));
             add(OptionRow(L.T("Screen size"), size));
             add(Hint(L.T("3440 × 1440 and the 16:10 sizes in Resolution win over this size. Leave Resolution at Default or a 16:9 size. For any other size, type res_x and res_y into bin\\ultrawide\\uw-options.ini.")));
             add(OptionRow(L.T("Fill the screen"), fit));
@@ -605,9 +611,9 @@ namespace Ignition
                 bool nrFile = File.Exists(Path.Combine(pkg.Bin, Hardware.NeuralRenderingFile(card)));
                 string nrAbout = L.T("NVIDIA's AI relights the picture and adds fine detail on top of the upscaler. It's experimental, and it costs frames and video memory. It runs on native Windows only.")
                     + (rtx && !rtx50 ? " " + L.T("On RTX 20, 30 and 40 cards, VODKA uses openNR, a community file NVIDIA didn't sign. VODKA checks the file before it loads it. It needs NVIDIA driver 610.88 or newer.") : "")
-                    + "\n" + (!rtx ? L.T("Needs an NVIDIA RTX card.") : nrFile ? L.T("Its files are in.") : L.T("Get its files first. Open VODKA's own launcher and pick System > Get Runtimes."));
+                    + "\n" + (!rtx ? L.T("Needs an NVIDIA RTX card.") : nrFile ? L.T("Its files are in.") : L.T("Get its files first. Open VODKA's own launcher and pick System > Runtimes."));
                 var nrRow = OptionRow(L.T("DLSS 5 Neural Rendering"), nr);
-                var nrHint = Hint(nrAbout);
+                var nrHint = Hint(VodkaText(nrAbout));
                 var scaleRow = OptionRow(L.T("Neural Rendering scale"), nrScale);
                 var scaleHint = Hint(L.T("Lower sizes cost fewer frames but keep less fine detail."));
                 add(nrRow); add(nrHint); add(scaleRow); add(scaleHint);

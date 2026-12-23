@@ -353,6 +353,7 @@ namespace Ignition
             bool ownRuntime = new[] { "jbox.exe", "vibox.exe" }.Contains(FileName(exe.Rel), StringComparer.OrdinalIgnoreCase);
             u.Missing = ownRuntime ? new List<string>() : Runtime.Where(r => !r.EndsWith("SDKLayers.dll", StringComparison.OrdinalIgnoreCase)
                                            && !entries.Any(e => e.Rel.Equals(u.prefix + (u.engine ? "engine/" : bin) + r, StringComparison.OrdinalIgnoreCase))).ToList();
+            u.runtimesFrom = new[] { "vodka-launcher.exe", "tequila-launcher.exe" }.FirstOrDefault(n => At(bin + n) != null);
             return u;
         }
 
@@ -414,6 +415,8 @@ namespace Ignition
         public bool BroughtSaves { get; private set; }
         /// <summary>Which of <see cref="Runtime"/> the package doesn't bring.</summary>
         public List<string> Missing { get; private set; } = new List<string>();
+        /// <summary>VODKA's or Tequila's own launcher, which downloads what <see cref="Missing"/> names; null for the others.</summary>
+        string runtimesFrom;
 
         /// <summary>A name with its version at the end, as zips and folders of forks are named: "GimzzyLarpV4.0.4" is
         /// (GimzzyLarp, 4.0.4), "my-larp-2.1" is (my-larp, 2.1), "larp fork" is (larp fork, null). A name without
@@ -495,6 +498,8 @@ namespace Ignition
                 string names = string.Join(", ", Missing.Select(m => m.Replace('/', '\\')));
                 lines.Add(pkg != null && Missing.All(m => File.Exists(Path.Combine(pkg.Bin, m.Replace('/', '\\'))))
                     ? L.F("It doesn't bring {0}, so Ignition keeps your larp's.", names)
+                    : runtimesFrom != null
+                    ? L.F("It doesn't bring {0}, which it needs to start. Open {1} once after installing and pick Runtimes.", names, "bin\\" + runtimesFrom)
                     : L.F("It doesn't bring {0}, which larp needs to start. Run its configure.cmd (in scripts\\) once after installing.", names));
             }
             if (LaunchScript.Length > 0)
@@ -913,6 +918,15 @@ namespace Ignition
         public static bool Has(string root, string repo) => File.Exists(Path.Combine(Dir(root, repo), "bin", "larp.exe"));
         public static string Tag(string root, string repo) =>
             Package.ReadIni(Path.Combine(Dir(root, repo), "shelf.ini")).TryGetValue("tag", out string t) ? t : "";
+
+        /// <summary>Puts a build kept as <paramref name="old"/>'s under its new repository, unless that one has one already.</summary>
+        public static void Move(string root, string old, string repo)
+        {
+            string from = Dir(root, old), to = Dir(root, repo);
+            if (!Directory.Exists(from) || Directory.Exists(to)) return;
+            Directory.Move(from, to);
+            Package.WriteIni(Path.Combine(to, "shelf.ini"), new Dictionary<string, string> { ["repo"] = repo });
+        }
 
         /// <summary>Moves <paramref name="bin"/> onto the shelf as <paramref name="repo"/>'s, in place of any put there before.</summary>
         public static void Put(string root, string repo, string tag, string bin)
