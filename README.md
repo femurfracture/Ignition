@@ -37,6 +37,8 @@ copy of the game.
   launcher. Each save shows its mission, progress and a picture of the mission (by
   [ZeroNuxi](https://github.com/ZeroNuxi)). **Add** opens a browser of saves other people shared, and you
   add just the one you want.
+- **Multiplayer.** See the public [AmericasM](https://americasm.tech) servers and who is playing, and join one.
+  AmericasM is a separate program that you install yourself.
 - **Accounts.** Make an account for each player, with a name and a picture. Each account has its own saves
   and game settings, and the Account Name mod shows its name in the game. Switch accounts with the picture
   in the top right corner.

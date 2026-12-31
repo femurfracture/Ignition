@@ -317,6 +317,7 @@ namespace Ignition
                 : currentPage == tabCrash ? L.T("Looking up a crash")
                 : currentPage == tabMods ? L.T("Browsing mods")
                 : currentPage == tabSaves ? L.T("Looking at saves")
+                : currentPage == tabOnline ? L.T("Browsing servers")
                 : lastSession != null && DateTime.Now - lastSessionEnd < TimeSpan.FromMinutes(30) ? L.F("Just played for {0}", lastSession)
                 : L.T("In the launcher"));
             presence.Set(doing, played, launcherOpened);

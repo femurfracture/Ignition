@@ -204,10 +204,10 @@ namespace Ignition
         }
         static readonly System.Collections.Generic.Dictionary<(Font, int), Font> zoomed = new System.Collections.Generic.Dictionary<(Font, int), Font>();
 
-        /// <summary>The font at the current zoom.</summary>
-        public static Font Z(Font f)
+        /// <summary>The font at the current zoom (and <paramref name="scale"/> of that size).</summary>
+        public static Font Z(Font f, float scale = 1f)
         {
-            int key = (int)Math.Round(Zoom * 100);
+            int key = (int)Math.Round(Zoom * scale * 100);
             if (key == 100) return f;
             if (!zoomed.TryGetValue((f, key), out var z))
                 zoomed[(f, key)] = z = new Font(f.FontFamily, f.Size * key / 100f, f.Style, f.Unit);
@@ -516,7 +516,8 @@ namespace Ignition
         {
             Invalidate(false);
             foreach (Control c in Controls)
-                if (c.Visible && c.BackColor.A < 255) c.Invalidate();
+                if (c is OnlinePage page) page.SceneChanged(); // it shows the picture behind its title
+                else if (c.Visible && c.BackColor.A < 255) c.Invalidate();
         }
 
         int spanOpen, spanShut; // the picture's width with the sidebar open and closed
@@ -666,11 +667,27 @@ namespace Ignition
 
         protected override void OnPaintBackground(PaintEventArgs e)
         {
-            if (Width <= 0 || Height <= 0) return;
-            EnsureLayers();
             // Draw only the part asked for: see-through controls on the picture each ask for their own piece.
             var clip = Rectangle.Intersect(e.ClipRectangle, ClientRectangle);
             if (clip.Width <= 0 || clip.Height <= 0) return;
+            EnsureFrame();
+            GdiBitmap.WithHdc(e.Graphics, (hdc, ox, oy) => frame.Blit(hdc, clip.X + ox, clip.Y + oy, clip.X, clip.Y, clip.Width, clip.Height));
+        }
+
+        /// <summary>Draws a part of what this panel shows at the top left of <paramref name="g"/>: for a page on it that
+        /// lets the picture through.</summary>
+        public void PaintPart(Graphics g, Rectangle part)
+        {
+            var r = Rectangle.Intersect(part, ClientRectangle);
+            if (r.Width <= 0 || r.Height <= 0) return;
+            EnsureFrame();
+            GdiBitmap.WithHdc(g, (hdc, ox, oy) => frame.Blit(hdc, r.X - part.X + ox, r.Y - part.Y + oy, r.X, r.Y, r.Width, r.Height));
+        }
+
+        /// <summary>The frame as it is now: the picture(s), the shading and the panels.</summary>
+        void EnsureFrame()
+        {
+            EnsureLayers();
             int dx = slide >= 0 && next != null ? (int)Math.Round(Width * slide) : -1;
             var key = (cache, dx >= 0 ? next : null, shade, dx, Width, platesBmp);
             if (frame == null || frame.Width != Width || frame.Height != Height || !key.Equals(frameKey))
@@ -689,7 +706,6 @@ namespace Ignition
                 platesBmp?.Blend(fdc, 0, 0, 0, 0, Width, Height);
                 frameKey = key;
             }
-            GdiBitmap.WithHdc(e.Graphics, (hdc, ox, oy) => frame.Blit(hdc, clip.X + ox, clip.Y + oy, clip.X, clip.Y, clip.Width, clip.Height));
         }
 
         static Bitmap RenderPicture(Image picture, Size size, int layerWidth)
@@ -870,6 +886,8 @@ namespace Ignition
         /// words underlined in the accent (dashboard), or an icon in a rail (library). Set before any tab is made.</summary>
         public enum TabLook { Classic, Pill, Underline, Rail }
         public static TabLook Look = TabLook.Classic;
+        /// <summary>How much smaller the tabs' text is drawn so a row of them fits a narrow window (MainForm.FitTabs).</summary>
+        public static float Squeeze = 1f;
         static readonly Font PillFont = Theme.Pick("Text Medium", 9.75f);
         static readonly Font UnderlineFont = Theme.Pick("Text Bold", 9.75f);
         static readonly Font RailFont = Theme.SystemFont("Segoe MDL2 Assets", 15f);
@@ -958,13 +976,13 @@ namespace Ignition
             switch (Look)
             {
                 case TabLook.Pill:
-                    return new Size(TextRenderer.MeasureText(g, Label, Theme.Z(PillFont), Size.Empty, Flags).Width + (int)(30 * K), (int)(34 * K));
+                    return new Size(TextRenderer.MeasureText(g, Label, Theme.Z(PillFont, Squeeze), Size.Empty, Flags).Width + (int)(30 * K), (int)(34 * K));
                 case TabLook.Underline:
-                    return new Size(TextRenderer.MeasureText(g, Label, Theme.Z(UnderlineFont), Size.Empty, Flags).Width + (int)(8 * K), (int)(34 * K));
+                    return new Size(TextRenderer.MeasureText(g, Label, Theme.Z(UnderlineFont, Squeeze), Size.Empty, Flags).Width + (int)(8 * K), (int)(34 * K));
                 case TabLook.Rail:
                     return new Size((int)(44 * K), (int)(44 * K));
             }
-            return new Size((int)Math.Ceiling(AlphaWidth(g, Text, Theme.Z(Bold), Tracking)) + 8, (int)Math.Ceiling(Theme.Z(Bold).GetHeight(g)) + 10);
+            return new Size((int)Math.Ceiling(AlphaWidth(g, Text, Theme.Z(Bold, Squeeze), Tracking)) + 8, (int)Math.Ceiling(Theme.Z(Bold, Squeeze).GetHeight(g)) + 10);
         }
 
         protected override void OnPaint(PaintEventArgs e)
@@ -976,7 +994,7 @@ namespace Ignition
             var r = new RectangleF(0, 0, Width, Height);
             float k = DeviceDpi / 96f * Theme.Zoom;
             // a faint shadow, then the text: white when selected, see-through white otherwise
-            var f = Theme.Z(selected ? Bold : Plain);
+            var f = Theme.Z(selected ? Bold : Plain, Squeeze);
             float sv = selF.Value;
             DrawAlpha(g, Text, f, new RectangleF(r.X + k, r.Y + k, r.Width, r.Height), Color.FromArgb((int)(45 + 45 * sv), 0, 0, 0), Tracking);
             var c = Anim.Mix(Anim.Mix(Color.FromArgb(175, 255, 255, 255), Color.FromArgb(235, 255, 255, 255), hoverF.Value), Color.White, sv);
@@ -998,7 +1016,7 @@ namespace Ignition
                         using (var b = new SolidBrush(Color.FromArgb(a, 255, 255, 255)))
                             g.FillPath(b, path);
                     var c = Anim.Mix(Anim.Mix(Color.FromArgb(178, 178, 182), Color.FromArgb(232, 232, 236), hv), Color.White, sv);
-                    TextRenderer.DrawText(g, Label, Theme.Z(PillFont), Rectangle.Round(r), c,
+                    TextRenderer.DrawText(g, Label, Theme.Z(PillFont, Squeeze), Rectangle.Round(r), c,
                         Flags | TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
                     break;
                 }
@@ -1006,7 +1024,7 @@ namespace Ignition
                 {
                     // drawn on the window's own color, so its inks come from the palette
                     var c = Anim.Mix(Anim.Mix(Theme.Muted, Anim.Mix(Theme.Muted, Theme.Heading, 0.6f), hv), Theme.Heading, sv);
-                    TextRenderer.DrawText(g, Label, Theme.Z(UnderlineFont), Rectangle.Round(r), c,
+                    TextRenderer.DrawText(g, Label, Theme.Z(UnderlineFont, Squeeze), Rectangle.Round(r), c,
                         Flags | TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
                     if (sv > 0.01f)
                     {

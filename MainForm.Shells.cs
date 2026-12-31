@@ -106,7 +106,7 @@ namespace Ignition
             if (!Shelled) return;
             string shell = ShellKind;
             sidebar.Visible = false;
-            tabPlay.Glyph = ""; tabSettings.Glyph = ""; tabLog.Glyph = ""; tabCrash.Glyph = ""; tabMods.Glyph = ""; tabSaves.Glyph = "";
+            tabPlay.Glyph = ""; tabSettings.Glyph = ""; tabLog.Glyph = ""; tabCrash.Glyph = ""; tabMods.Glyph = ""; tabSaves.Glyph = ""; tabOnline.Glyph = "";
 
             brand = new BrandMark { MarkOnly = shell == "library" };
             if (shell == "dashboard") brand.Ink = Theme.Heading;
@@ -311,6 +311,9 @@ namespace Ignition
         static int Clamp(int v, int lo, int hi) => Math.Max(lo, Math.Min(hi, v));
 
         /// <summary>Lays the design out; returns where the Settings, Log and Crash cards go.</summary>
+        Rectangle shellPage; // where a page of the window goes (the Online tab), and the space at its sides
+        int shellInset;
+
         Rectangle LayoutShell(Graphics g, int W, int H)
         {
             bool play = currentPage == null || currentPage == tabPlay;
@@ -349,17 +352,18 @@ namespace Ignition
             CaptionButtons(W, (topH - Z(30)) / 2, Z(38), Z(30), Z(10));
             brand.Height = Z(34);
             brand.Bounds = new Rectangle(Z(22), (topH - Z(34)) / 2, brand.PreferredWidth(g), Z(34));
+            int ab = Z(36);
+            accountButton.Bounds = new Rectangle(btnMin.Left - Z(14) - ab, (topH - ab) / 2, ab, ab);
+            var cs = statusChip.Preferred(g);
+            statusChip.Bounds = new Rectangle(accountButton.Left - Z(14) - cs.Width, (topH - cs.Height) / 2, cs.Width, cs.Height);
             int x = brand.Right + Z(30);
+            FitTabs(g, statusChip.Left - Z(14) - x, Z(4));
             foreach (var t in TabOrder)
             {
                 var sz = t.Preferred(g);
                 t.Bounds = new Rectangle(x, (topH - sz.Height) / 2, sz.Width, sz.Height);
                 x += sz.Width + Z(4);
             }
-            int ab = Z(36);
-            accountButton.Bounds = new Rectangle(btnMin.Left - Z(14) - ab, (topH - ab) / 2, ab, ab);
-            var cs = statusChip.Preferred(g);
-            statusChip.Bounds = new Rectangle(accountButton.Left - Z(14) - cs.Width, (topH - cs.Height) / 2, cs.Width, cs.Height);
 
             // the footer: the game folder, and Ignition's version
             int fy = H - footH;
@@ -369,6 +373,8 @@ namespace Ignition
             footRight.Bounds = new Rectangle(W - Z(22) - vs.Width, fy + (footH - vs.Height) / 2, vs.Width, vs.Height);
 
             var cards = new Rectangle(Z(40), topH + Z(24), Math.Max(Z(200), W - Z(80)), Math.Max(Z(200), fy - Z(24) - topH - Z(24)));
+            shellPage = new Rectangle(0, topH, W, fy - topH);
+            shellInset = Z(56);
             if (!play) return cards;
 
             // the play card, bottom right: the console, Play, the build and the options, then two figures
@@ -435,6 +441,7 @@ namespace Ignition
             int ab = Z(36);
             accountButton.Bounds = new Rectangle(btnMin.Left - Z(20) - ab, (topH - ab) / 2, ab, ab);
             int x = accountButton.Left - Z(22);
+            FitTabs(g, x - gameName.Right - Z(22), Z(18));
             foreach (var t in TabOrder.Reverse())
             {
                 var sz = t.Preferred(g);
@@ -446,6 +453,8 @@ namespace Ignition
             if (!play)
             {
                 var frame = new Rectangle(m, topH, W - m * 2, H - topH - m);
+                shellPage = Rectangle.FromLTRB(frame.Left, frame.Top, frame.Right, H);
+                shellInset = Z(36);
                 plates.Insert(0, new HeroPanel.Plate { R = frame, Radius = Z(18), Fill = Theme.Window, Outside = true });
                 plates.Add(new HeroPanel.Plate { R = frame, Radius = Z(18), Fill = Color.FromArgb(120, 0, 0, 0) });
                 return Rectangle.Inflate(frame, -Z(20), -Z(20));
@@ -533,6 +542,8 @@ namespace Ignition
             Place(g, headTitle, lx, headKicker.Bottom, W - lx - Z(200));
 
             var cards = new Rectangle(lx, top, W - lx - rm, H - top - Z(36));
+            shellPage = Rectangle.FromLTRB(lx, top, W - Z(12), H);
+            shellInset = 0;
             if (!play)
             {
                 plates.Add(new HeroPanel.Plate { R = RectangleF.Empty, Fill = Theme.Window, Outside = true });
