@@ -4236,3 +4236,51 @@ Não traz {0}, de que precisa para iniciar. Abra {1} uma vez depois de instalar 
 
 Dynamic
 Dinâmico
+
+Online
+Online
+
+Multiplayer
+Multijogador
+
+Get AmericasM
+Baixar AmericasM
+
+Looking for servers…
+Procurando servidores…
+
+AmericasM is a separate multiplayer program. Join opens it on the server you pick. It uses the game and port set up in AmericasM, not the ones here.
+O AmericasM é um programa multijogador separado. Entrar abre ele no servidor que você escolher. Ele usa o jogo e o port configurados no AmericasM, não os daqui.
+
+AmericasM is a separate multiplayer program, and it isn't on this PC. Install it from its website, then press Refresh.
+O AmericasM é um programa multijogador separado e não está neste PC. Instale pelo site dele e depois clique em Atualizar.
+
+Couldn't load the server list. Check your connection and press Refresh.
+Não foi possível carregar a lista de servidores. Verifique sua conexão e clique em Atualizar.
+
+Servers: {0}  ·  Playing: {1}
+Servidores: {0}  ·  Jogando: {1}
+
+No servers are open right now.
+Nenhum servidor aberto agora.
+
+Close the game first, then join.
+Feche o jogo primeiro e depois entre.
+
+Opening AmericasM: {0}
+Abrindo o AmericasM: {0}
+
+Couldn't open AmericasM. Open it once from its shortcut, then try again.
+Não foi possível abrir o AmericasM. Abra ele uma vez pelo atalho e tente de novo.
+
+Server full
+Cheio
+
+Join
+Entrar
+
+whitelist
+whitelist
+
+Browsing servers
+Vendo os servidores

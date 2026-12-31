@@ -19,7 +19,7 @@ namespace Ignition
 
         Sidebar sidebar;
         HeroPanel hero;
-        TabButton tabPlay, tabMods, tabSaves, tabSettings, tabLog, tabCrash;
+        TabButton tabPlay, tabMods, tabSaves, tabOnline, tabSettings, tabLog, tabCrash;
         AccountButton accountButton; // the account in use, at the top right beside the tabs (MainForm.Features.cs)
 
         /// <summary>The game starts with Darner, not larp (Settings > Translation layer; fixed while Ignition runs).</summary>
@@ -28,7 +28,7 @@ namespace Ignition
         string LayerName => darner ? "Darner" : "larp";
 
         /// <summary>The tabs in reading order.</summary>
-        TabButton[] TabOrder => new[] { tabPlay, tabMods, tabSaves, tabSettings, tabLog, tabCrash };
+        TabButton[] TabOrder => new[] { tabPlay, tabMods, tabSaves, tabOnline, tabSettings, tabLog, tabCrash };
 
         // Play page
         OverlayLabel heroTitle, heroSub, heroStatus, heroFolder;
@@ -61,6 +61,7 @@ namespace Ignition
         Panel crashCard, modsCard, savesCard;
         ModsPage modsPage;
         SavesPage savesPage;
+        OnlinePage onlinePage;
         TextBox logBox;
 
         Process game;
@@ -133,10 +134,11 @@ namespace Ignition
             tabPlay = new TabButton(L.T("Play"));
             tabMods = new TabButton(L.T("Mods"));
             tabSaves = new TabButton(L.T("Saves"));
+            tabOnline = new TabButton(L.T("Online"));
             tabSettings = new TabButton(L.T("Settings"));
             tabLog = new TabButton(L.T("Log"));
             tabCrash = new TabButton(L.T("Crash"));
-            foreach (var t in new[] { tabPlay, tabMods, tabSaves, tabSettings, tabLog, tabCrash })
+            foreach (var t in new[] { tabPlay, tabMods, tabSaves, tabOnline, tabSettings, tabLog, tabCrash })
             {
                 var tab = t;
                 tab.Click += (s, e) =>
@@ -195,6 +197,8 @@ namespace Ignition
             hero.Controls.Add(modsCard);
             savesCard = BuildSavesCard();
             hero.Controls.Add(savesCard);
+            onlinePage = new OnlinePage(hero, Log, () => game != null, OpenUrl) { ShowTitle = ShellKind != "library" };
+            hero.Controls.Add(onlinePage);
             hero.Controls.Add(settingsCard);
             hero.Controls.Add(logCard);
             hero.Controls.Add(crashCard);
@@ -240,7 +244,7 @@ namespace Ignition
         /// Log cards (their fonts and spacing).</summary>
         void UpdateZoom()
         {
-            if (zooming || savesCard == null || WindowState == FormWindowState.Minimized) return; // null: still being built
+            if (zooming || onlinePage == null || WindowState == FormWindowState.Minimized) return; // null: still being built
             var c = ClientSize;
             if (c.Width <= 0 || c.Height <= 0) return;
             // a bigger window gives more room, not bigger text: growing everything with the window zoomed the page in
@@ -339,6 +343,7 @@ namespace Ignition
                 int ab = Z(36), x = W - Z(56) - ab;
                 accountButton.Bounds = new Rectangle(x, Z(65) - ab / 2, ab, ab);
                 x -= Z(24);
+                FitTabs(g, x - Z(24), Z(12));
                 int tabGap = TabGap(g, x - Z(24), Z(44), Z(12));
                 foreach (var t in TabOrder.Reverse())
                 {
@@ -419,6 +424,10 @@ namespace Ignition
             var crashBounds = Parked(crashCard, settingsBounds);
             var modsBounds = Parked(modsCard, area);
             var savesBounds = Parked(savesCard, area);
+            // the Online tab is a page of the window: all of it under the tabs
+            onlinePage.Inset = Shelled ? shellInset : Z(58);
+            onlinePage.InsetRight = Shelled && ShellKind == "library" ? Z(28) : onlinePage.Inset;
+            var onlineBounds = Parked(onlinePage, Shelled ? shellPage : new Rectangle(0, Z(96), W, H - Z(96)));
             settingsBounds = Parked(settingsCard, settingsBounds);
             logBounds = Parked(logCard, logBounds);
             if (settingsCard.Bounds != settingsBounds) settingsCard.Bounds = settingsBounds;
@@ -426,6 +435,20 @@ namespace Ignition
             if (crashCard.Bounds != crashBounds) crashCard.Bounds = crashBounds;
             if (modsCard.Bounds != modsBounds) modsCard.Bounds = modsBounds;
             if (savesCard.Bounds != savesBounds) savesCard.Bounds = savesBounds;
+            if (onlinePage.Bounds != onlineBounds) onlinePage.Bounds = onlineBounds;
+        }
+
+        /// <summary>Makes the tabs' text smaller, a step at a time, until a row of them with <paramref name="gap"/> between
+        /// fits in <paramref name="span"/>: with long names (French, Spanish, German) it doesn't in a narrow window.</summary>
+        void FitTabs(Graphics g, int span, int gap)
+        {
+            float before = TabButton.Squeeze;
+            for (float q = 1f; q > 0.68f; q -= 0.04f)
+            {
+                TabButton.Squeeze = q;
+                if (TabOrder.Sum(t => t.Preferred(g).Width) + gap * (TabOrder.Length - 1) <= span) break;
+            }
+            if (TabButton.Squeeze != before) foreach (var t in TabOrder) t.Invalidate();
         }
 
         /// <summary>The gap between the tabs of a row <paramref name="span"/> wide: the design's own <paramref name="gap"/>,
@@ -627,6 +650,8 @@ namespace Ignition
             if (tab == tabMods) { if (modsSub == 0) modsPage.Opened(); else ReShadeOpened(); }
             tabSaves.Selected = tab == tabSaves;
             if (tab == tabSaves) savesPage.Opened();
+            tabOnline.Selected = tab == tabOnline;
+            if (tab == tabOnline) onlinePage.Opened();
             foreach (var c in PlayControls) c.Visible = tab == tabPlay;
             foreach (var card in Cards)
                 if (card.ContainsFocus && CardOf(tab) != card) ActiveControl = null;
@@ -975,8 +1000,8 @@ namespace Ignition
         bool CardOnScreen(Panel card) => card != null && CardOf(currentPage) == card;
 
         /// <summary>The card a tab shows (null for Play).</summary>
-        Panel CardOf(TabButton tab) => tab == tabSettings ? settingsCard : tab == tabLog ? logCard : tab == tabCrash ? crashCard : tab == tabMods ? modsCard : tab == tabSaves ? savesCard : null;
-        Panel[] Cards => new[] { settingsCard, logCard, crashCard, modsCard, savesCard };
+        Panel CardOf(TabButton tab) => tab == tabSettings ? settingsCard : tab == tabLog ? logCard : tab == tabCrash ? crashCard : tab == tabMods ? modsCard : tab == tabSaves ? savesCard : tab == tabOnline ? onlinePage : null;
+        Panel[] Cards => new[] { settingsCard, logCard, crashCard, modsCard, savesCard, onlinePage };
 
         /// <summary>Slides a picture of the card up into place, then puts the real card back.</summary>
         /// <summary>Brings a card in: a picture of it eases up a little and fades in over the page, the way the
@@ -1094,6 +1119,7 @@ namespace Ignition
                 // was dropped with the motion, so it's drawn for real
                 if (m.Live == modsCard) RedrawWindow(modsPage.Handle, IntPtr.Zero, IntPtr.Zero, RDW_INVALIDATE | RDW_ALLCHILDREN);
                 if (m.Live == savesCard) RedrawWindow(savesPage.Handle, IntPtr.Zero, IntPtr.Zero, RDW_INVALIDATE | RDW_ALLCHILDREN);
+                if (m.Live == onlinePage) RedrawWindow(onlinePage.Handle, IntPtr.Zero, IntPtr.Zero, RDW_INVALIDATE | RDW_ALLCHILDREN);
             }
             hero.Update();
             m.View.Dispose();

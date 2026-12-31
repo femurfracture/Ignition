@@ -4236,3 +4236,51 @@ Nie zawiera {0}, których potrzebuje do startu. Po instalacji otwórz raz {1} i 
 
 Dynamic
 Dynamiczny
+
+Online
+Online
+
+Multiplayer
+Multiplayer
+
+Get AmericasM
+Pobierz AmericasM
+
+Looking for servers…
+Szukanie serwerów…
+
+AmericasM is a separate multiplayer program. Join opens it on the server you pick. It uses the game and port set up in AmericasM, not the ones here.
+AmericasM to osobny program do gry wieloosobowej. Dołącz otwiera go na wybranym serwerze. Używa gry i portu ustawionych w AmericasM, a nie tych stąd.
+
+AmericasM is a separate multiplayer program, and it isn't on this PC. Install it from its website, then press Refresh.
+AmericasM to osobny program do gry wieloosobowej i nie ma go na tym komputerze. Zainstaluj go z jego strony, a potem naciśnij Odśwież.
+
+Couldn't load the server list. Check your connection and press Refresh.
+Nie udało się wczytać listy serwerów. Sprawdź połączenie i naciśnij Odśwież.
+
+Servers: {0}  ·  Playing: {1}
+Serwery: {0}  ·  Grających: {1}
+
+No servers are open right now.
+W tej chwili nie ma otwartych serwerów.
+
+Close the game first, then join.
+Najpierw zamknij grę, a potem dołącz.
+
+Opening AmericasM: {0}
+Otwieranie AmericasM: {0}
+
+Couldn't open AmericasM. Open it once from its shortcut, then try again.
+Nie udało się otworzyć AmericasM. Otwórz go raz ze skrótu i spróbuj ponownie.
+
+Server full
+Pełny
+
+Join
+Dołącz
+
+whitelist
+biała lista
+
+Browsing servers
+Przegląda serwery

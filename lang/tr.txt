@@ -4236,3 +4236,51 @@ Başlamak için ihtiyaç duyduğu {0} yok. Kurduktan sonra bir kez {1} dosyasın
 
 Dynamic
 Dinamik
+
+Online
+Çevrimiçi
+
+Multiplayer
+Çok oyunculu
+
+Get AmericasM
+AmericasM'i indir
+
+Looking for servers…
+Sunucular aranıyor…
+
+AmericasM is a separate multiplayer program. Join opens it on the server you pick. It uses the game and port set up in AmericasM, not the ones here.
+AmericasM ayrı bir çok oyunculu programdır. Katıl, onu seçtiğin sunucuda açar. Buradaki değil, AmericasM'de ayarlanan oyunu ve portu kullanır.
+
+AmericasM is a separate multiplayer program, and it isn't on this PC. Install it from its website, then press Refresh.
+AmericasM ayrı bir çok oyunculu programdır ve bu bilgisayarda yok. Web sitesinden kur, sonra Yenile düğmesine bas.
+
+Couldn't load the server list. Check your connection and press Refresh.
+Sunucu listesi yüklenemedi. Bağlantını kontrol et ve Yenile düğmesine bas.
+
+Servers: {0}  ·  Playing: {1}
+Sunucular: {0}  ·  Oynayan: {1}
+
+No servers are open right now.
+Şu anda açık sunucu yok.
+
+Close the game first, then join.
+Önce oyunu kapat, sonra katıl.
+
+Opening AmericasM: {0}
+AmericasM açılıyor: {0}
+
+Couldn't open AmericasM. Open it once from its shortcut, then try again.
+AmericasM açılamadı. Bir kez kısayolundan aç, sonra tekrar dene.
+
+Server full
+Dolu
+
+Join
+Katıl
+
+whitelist
+beyaz liste
+
+Browsing servers
+Sunuculara bakıyor

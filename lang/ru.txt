@@ -4236,3 +4236,51 @@ It doesn't bring {0}, which it needs to start. Open {1} once after installing an
 
 Dynamic
 Динамический
+
+Online
+Онлайн
+
+Multiplayer
+Мультиплеер
+
+Get AmericasM
+Скачать AmericasM
+
+Looking for servers…
+Поиск серверов…
+
+AmericasM is a separate multiplayer program. Join opens it on the server you pick. It uses the game and port set up in AmericasM, not the ones here.
+AmericasM — отдельная программа для мультиплеера. Кнопка «Войти» открывает её на выбранном сервере. Игра и порт берутся из настроек AmericasM, а не отсюда.
+
+AmericasM is a separate multiplayer program, and it isn't on this PC. Install it from its website, then press Refresh.
+AmericasM — отдельная программа для мультиплеера, и на этом ПК её нет. Установите её с официального сайта и нажмите «Обновить».
+
+Couldn't load the server list. Check your connection and press Refresh.
+Не удалось загрузить список серверов. Проверьте подключение и нажмите «Обновить».
+
+Servers: {0}  ·  Playing: {1}
+Серверы: {0}  ·  Играют: {1}
+
+No servers are open right now.
+Сейчас нет открытых серверов.
+
+Close the game first, then join.
+Сначала закройте игру, затем входите.
+
+Opening AmericasM: {0}
+Открываем AmericasM: {0}
+
+Couldn't open AmericasM. Open it once from its shortcut, then try again.
+Не удалось открыть AmericasM. Запустите его один раз с ярлыка и попробуйте снова.
+
+Server full
+Заполнен
+
+Join
+Войти
+
+whitelist
+белый список
+
+Browsing servers
+Смотрит серверы
